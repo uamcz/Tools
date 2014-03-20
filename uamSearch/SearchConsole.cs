@@ -1,0 +1,101 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace UAM.Tools
+{
+    class SearchConsole : Search
+    {
+        private static void Main(string[] args)
+        {
+            Console.InputEncoding = Encoding.UTF8;
+            Console.OutputEncoding = Encoding.UTF8;
+
+            Console.WriteLine("UAM Search [Version 1.00] | Department of InformatiX");
+            Console.WriteLine("(C) Copyright 1993-2012 United Association of Miloushs\n");
+
+            CommandLine line;
+
+            try { line = (args == null || args.Length < 1) ? InteractiveCommandLine() : CommandLineHelper.Parse<CommandLine>(args); }
+            catch { line = new CommandLine { ShowHelp = true }; }
+
+            if (line != null)
+                if (line.ShowHelp || line.IsValid == false)
+                    line.WriteHelp(Console.Out);
+                else
+                {
+                    if (line.Paths.Count < 1)
+                        line.Paths.Add(Directory.GetCurrentDirectory());
+
+                    new SearchConsole().Run(line);
+                }
+
+            Console.WriteLine("\n    As Cool As Simple\n by United Association of Miloushs.");
+            Console.WriteLine("\nPress any key to continue...");
+            Console.ReadKey();
+        }
+
+        private static CommandLine InteractiveCommandLine()
+        {            
+            // return new CommandLine { ShowHelp = true };
+
+            Console.Write("Command line: ");
+            return CommandLineHelper.Parse<CommandLine>(Console.ReadLine().Split());
+        }
+
+        #region Status Reporting
+
+
+        protected override void OnContentLineDump(string line)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Magenta, line);
+        }
+        protected override void OnProgress(string message, params object[] args)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Gray, message, args);
+        }
+        protected override void OnWarning(string message, params object[] args)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Yellow, message);
+        }
+        protected override void OnError(string message, params object[] args)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Red, message, args);
+        }
+        protected override void OnError(Exception error, string path)
+        {
+            OnError("{0}: {1}", path, error.Message);
+        }
+
+        protected override void OnDirectorySearched(string path)
+        {
+            EnsureNewLine();
+            OnProgress("{0}", path);
+        }
+        protected override void OnFileMiss(string path)
+        {
+            ConsoleHelper.Write(ConsoleColor.Gray, ".");
+        }
+        protected override void OnFileMatch(string path, int matchIndex)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Green, "{0}", path);
+        }
+
+        private static void EnsureNewLine()
+        {
+            if (Console.CursorLeft != 0)
+                Console.WriteLine();
+        }
+
+        #endregion
+
+    }
+}

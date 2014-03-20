@@ -1,0 +1,126 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace UAM.Tools
+{
+    partial class Search
+    {
+        public class CommandLine : CommandLineHelper
+        {
+            public List<string> Paths = new List<string>();
+            public bool SearchRecursively = false;
+            public string SearchFilter = "*.*";
+            public bool IsFilterExact = false;
+
+            public string Content = null;
+            public Encoding ContentEncoding = null;
+            public StringComparison ContentComparison = StringComparison.Ordinal;
+            public bool ContentLineDumpMode = false;
+
+            public bool ShowHelp;
+
+            protected override bool ParseArgument(string arg, Queue<string> parameters)
+            {
+                return ParseArgument(this, arg, parameters);
+            }
+            protected static bool ParseArgument(CommandLine line, string arg, Queue<string> parameters)
+            {
+                switch (arg)
+                {
+					case "?":
+                    case "h":
+                    case "help":
+                        line.ShowHelp = true;
+                        return true;
+
+                    case "r":
+                        line.SearchRecursively = true;
+                        return true;
+
+                    case "f":
+                    case "":
+                    case null:
+                        line.SearchFilter = parameters.Dequeue();
+                        return true;
+
+                    case "e":
+                        line.IsFilterExact = true;
+                        return true;
+
+                    case "c":
+                        line.Content = parameters.Dequeue();
+                        return true;
+
+                    case "ce":
+                        string encoding = parameters.Dequeue();
+                        if (encoding == "auto")
+                            line.ContentEncoding = null;
+                        else
+                            line.ContentEncoding = Encoding.GetEncoding(encoding, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+                        return true;
+
+                    case "cc":
+                        line.ContentComparison = (StringComparison)Enum.Parse(typeof(StringComparison), parameters.Dequeue(), true);
+                        return true;
+
+                    case "cld":
+                        line.ContentLineDumpMode = true;
+                        return true;
+
+                    case "p":
+                        line.Paths.AddRange(parameters);
+                        parameters.Clear();
+                        return true;
+
+                    default:
+                        parameters.Clear();
+                        return true;
+                }
+            }
+
+            protected override char[] SwitchCharacters
+            {
+                get
+                {
+                    return SwitchSlash;
+                }
+            }
+
+            public override bool IsValid
+            {
+                get
+                {			 
+                    return !string.IsNullOrWhiteSpace(SearchFilter); 
+                }
+            }
+
+            protected override void WriteHelp(TextWriter writer, string executableName)
+            {
+                string preface = "Usage: " + executableName + " ";
+                string padding = new string(' ', preface.Length);
+
+                writer.WriteLine(preface + "[filter] [/e] [/r]");
+                writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison]]");
+                writer.WriteLine(padding + "[/p path1 path2 ...]");
+
+                writer.WriteLine(@"
+       filter     Search pattern, *.* is the default one.
+   /e             Exact pattern. If not set and the search pattern does
+                  not contain a dot, it will be surrounded by wildcards. 
+   /r             Search all paths recursively.
+   /c  content    The text to look for in file contents.
+   /ce encoding   Decode files in specified decoding. Default is auto.
+   /cc comparison String comparison. Supported values are:
+                   Ordinal (default), OrdinalIgoreCase,
+                   InvariantCulture, InvariantCultureIgnoreCase,
+                   CurrentCulture, CurrentCultureIgnoreCase
+   /p  pathN      Path(s) to a file or folder that should be searched.
+");
+            }
+        }
+    }
+}
