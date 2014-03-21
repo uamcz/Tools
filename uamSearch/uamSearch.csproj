@@ -56,7 +56,6 @@
     <Compile Include="SearchConsole.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="App.config" />
     <Compile Include="Search.CommandLine.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
