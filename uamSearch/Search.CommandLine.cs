@@ -12,7 +12,7 @@ namespace UAM.Tools
         public class CommandLine : CommandLineHelper
         {
             public List<string> Paths = new List<string>();
-            public bool SearchRecursively = false;
+            public bool SearchRecursively = true;
             public string SearchFilter = "*.*";
             public bool IsFilterExact = false;
 
@@ -103,8 +103,8 @@ namespace UAM.Tools
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
 
-                writer.WriteLine(preface + "[filter] [/e] [/r]");
-                writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison]]");
+                writer.WriteLine(preface + "[filter] [/e] [/r] [/cld]");
+                writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison] [/cld]]");
                 writer.WriteLine(padding + "[/p path1 path2 ...]");
 
                 writer.WriteLine(@"
@@ -113,11 +113,13 @@ namespace UAM.Tools
                   not contain a dot, it will be surrounded by wildcards. 
    /r             Search all paths recursively.
    /c  content    The text to look for in file contents.
+                  Use // to escape content beginning with /.
    /ce encoding   Decode files in specified decoding. Default is auto.
    /cc comparison String comparison. Supported values are:
                    Ordinal (default), OrdinalIgoreCase,
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
+   /cld           Dump lines containing content.
    /p  pathN      Path(s) to a file or folder that should be searched.
 ");
             }

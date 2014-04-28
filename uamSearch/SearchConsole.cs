@@ -14,7 +14,7 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM Search [Version 1.00] | Department of InformatiX");
+            Console.WriteLine("UAM Search [Version 1.01] | Department of InformatiX");
             Console.WriteLine("(C) Copyright 1993-2012 United Association of Miloushs\n");
 
             CommandLine line;
