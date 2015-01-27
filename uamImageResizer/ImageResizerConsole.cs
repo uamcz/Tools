@@ -13,7 +13,7 @@ namespace UAM.Tools
         [STAThread]
         private static void Main(string[] args)
         {
-            Console.WriteLine("UAM FileTimer [Version 1.00] | Department of InformatiX");
+            Console.WriteLine("UAM FileTimer [Version 1.01] | Department of InformatiX");
             Console.WriteLine("(C) Copyright 1993-2011 United Association of Miloushs\n");
 
             CommandLine line;

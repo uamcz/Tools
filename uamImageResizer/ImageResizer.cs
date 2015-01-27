@@ -9,7 +9,7 @@ using System.Windows.Controls;
 using System.Windows;
 using System.Reflection;
 
-// TODO: kopirovat strukturu, rozmery procentama, nezvestovat mensi, nemenit data, predavat metadata, parametry ostreni, volba dpi, margin
+// TODO: kopirovat strukturu, rozmery procentama, nezvestovat mensi, nemenit data, predavat metadata, margin
 
 
 namespace UAM.Tools
@@ -65,6 +65,11 @@ namespace UAM.Tools
         {
             BitmapSource source = BitmapFrame.Create(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
 
+            ScaleTransform transform = new ScaleTransform(1.0, 1.0);
+
+            TransformedBitmap destination = new TransformedBitmap(source, transform);
+            RenderOptions.SetBitmapScalingMode(destination, args.ScalingMode);
+
             Image image = new Image { Source = source, Stretch = args.Stretch, SnapsToDevicePixels = true };
             if (args.Width.HasValue) image.Width = args.Width.Value;
             if (args.Height.HasValue) image.Height = args.Height.Value;
@@ -74,7 +79,7 @@ namespace UAM.Tools
             border.Measure(InfiniteSize);
             border.Arrange(new Rect(new Point(), image.DesiredSize));                
 
-            RenderTargetBitmap destination = new RenderTargetBitmap((int)Math.Floor(border.DesiredSize.Width), (int)Math.Floor(border.DesiredSize.Height), source.DpiX, source.DpiY, PixelFormats.Default);
+            RenderTargetBitmap destination = new RenderTargetBitmap((int)Math.Floor(border.DesiredSize.Width), (int)Math.Floor(border.DesiredSize.Height), 96 /*source.DpiX*/, 96 /*source.DpiY*/, PixelFormats.Default);
             destination.Render(border);
 
             string outputPath = MaskOutputPath(args, path, counter);
