@@ -33,7 +33,14 @@ namespace UAM.Tools
                     OnDirectorySearched(path);
                     try
                     {
-                        Run(args, Directory.EnumerateFiles(path, filter, args.SearchRecursively ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
+                        if (args.SearchRecursively)
+                        {
+                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
+                        }
+
+                        else
+                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
                     }
                     catch (Exception e)
                     {
