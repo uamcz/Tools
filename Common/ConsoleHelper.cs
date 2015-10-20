@@ -196,6 +196,24 @@ namespace UAM.Tools
 
         #endregion
 
+        #region Colors
+
+        private static readonly ConsoleColor OriginalForegroundColor;
+        private static readonly ConsoleColor OriginalBackgroundColor;
+        static ConsoleHelper()
+        {
+            OriginalForegroundColor = Console.ForegroundColor;
+            OriginalBackgroundColor = Console.BackgroundColor;
+
+            Console.CancelKeyPress += RestoreOriginalColors;            
+        }
+
+        private static void RestoreOriginalColors(object sender, ConsoleCancelEventArgs e)
+        {
+            Console.ForegroundColor = OriginalForegroundColor;
+            Console.BackgroundColor = OriginalBackgroundColor;
+        }
+
         public static void Write(ConsoleColor color, string format, params object[] args)
         {
             ConsoleColor currentColor = Console.ForegroundColor;
@@ -214,5 +232,7 @@ namespace UAM.Tools
 
             Console.ForegroundColor = currentColor;
         }
+
+        #endregion
     }
 }
