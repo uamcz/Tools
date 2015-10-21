@@ -13,8 +13,10 @@ namespace UAM.Tools
         {
             public List<string> Paths = new List<string>();
             public bool SearchRecursively = true;
+            public int ReportDirectoryLevel = 3;
             public string SearchFilter = "*.*";
             public bool IsFilterExact = false;
+            public bool MatchDirectoryNames = true;
 
             public string Content = null;
             public Encoding ContentEncoding = null;
@@ -37,14 +39,18 @@ namespace UAM.Tools
                         line.ShowHelp = true;
                         return true;
 
-                    case "r":
-                        line.SearchRecursively = true;
+                    case "nr":
+                        line.SearchRecursively = false;
                         return true;
 
                     case "f":
                     case "":
                     case null:
                         line.SearchFilter = parameters.Dequeue();
+                        return true;
+
+                    case "nd":
+                        line.MatchDirectoryNames = false;
                         return true;
 
                     case "e":
@@ -71,6 +77,10 @@ namespace UAM.Tools
                         line.ContentLineDumpMode = true;
                         return true;
 
+                    case "l":
+                        line.ReportDirectoryLevel = int.Parse(parameters.Dequeue());
+                        return true;
+
                     case "p":
                         line.Paths.AddRange(parameters);
                         parameters.Clear();
@@ -84,18 +94,12 @@ namespace UAM.Tools
 
             protected override char[] SwitchCharacters
             {
-                get
-                {
-                    return SwitchSlash;
-                }
+                get { return SwitchSlash; }
             }
 
             public override bool IsValid
             {
-                get
-                {			 
-                    return !string.IsNullOrWhiteSpace(SearchFilter); 
-                }
+                get { return !string.IsNullOrWhiteSpace(SearchFilter); }
             }
 
             protected override void WriteHelp(TextWriter writer, string executableName)
@@ -103,7 +107,7 @@ namespace UAM.Tools
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
 
-                writer.WriteLine(preface + "[filter] [/e] [/r] [/cld]");
+                writer.WriteLine(preface + "[filter] [/e] [/nr] [/l level]");
                 writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison] [/cld]]");
                 writer.WriteLine(padding + "[/p path1 path2 ...]");
 
@@ -111,7 +115,9 @@ namespace UAM.Tools
        filter     Search pattern, *.* is the default one.
    /e             Exact pattern. If not set and the search pattern does
                   not contain a dot, it will be surrounded by wildcards. 
-   /r             Search all paths recursively.
+   /nr            Do not search paths recursively.
+   /l  level      Depth level to which report the directories searched.
+                  Default is 3. Use 0 to disable reporting.
    /c  content    The text to look for in file contents.
                   Use // to escape content beginning with /.
    /ce encoding   Decode files in specified decoding. Default is auto.

@@ -15,12 +15,12 @@ namespace UAM.Tools
                 throw new ArgumentNullException("args", "Valid search filter is required.");
 
             long processedFiles = 0, failedFiles = 0, matchedFiles = 0;
-            Run(args, args.Paths, ref processedFiles, ref matchedFiles, ref failedFiles);
+            Run(args, args.Paths, ref processedFiles, ref matchedFiles, ref failedFiles, 0);
 
             OnProgress(" {0} files searched, {1} files matched, {2} files failed.", processedFiles, matchedFiles, failedFiles);
         }
 
-        private void Run(CommandLine args, IEnumerable<string> paths, ref long processedFiles, ref long matchedFiles, ref long failedFiles, string rootPath = null)
+        private void Run(CommandLine args, IEnumerable<string> paths, ref long processedFiles, ref long matchedFiles, ref long failedFiles, int level, string rootPath = null)
         {
             string filter = args.SearchFilter;
             if (!args.IsFilterExact && filter.IndexOf('.') == -1)
@@ -30,22 +30,27 @@ namespace UAM.Tools
             {
                 if (Directory.Exists(path))
                 {
-                    OnDirectorySearched(path);
+                    if (level < args.ReportDirectoryLevel)
+                        OnDirectorySearched(path);
+
                     try
                     {
                         if (args.SearchRecursively)
                         {
-                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
-                            Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref failedFiles, level + 1, Path.GetFullPath(path));
                         }
 
                         else
-                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
                     }
                     catch (Exception e)
                     {
                         OnError(e, path);
                     }
+
+                    if (args.MatchDirectoryNames && IsDirectoryMatch(path, args))
+                        OnFileMatch(path, -1);
                 }
 
                 if (File.Exists(path))
@@ -67,7 +72,7 @@ namespace UAM.Tools
             }
         }
 
-        private static char[] CrLf = new char[] { '\r', '\n' };
+        private static char[] CrLf = { '\r', '\n' };
         private void Run(CommandLine args, string path, ref long matchedFiles, string rootPath = null)
         {
             int matchIndex = -1;
@@ -103,6 +108,17 @@ namespace UAM.Tools
 
             ++matchedFiles;
             OnFileMatch(path, matchIndex);
+        }
+
+        private static char[] DirectorySeparatorChars = { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar };
+        private static bool IsDirectoryMatch(string path, CommandLine args)
+        {
+            int index = path.LastIndexOfAny(DirectorySeparatorChars);
+            if (index < 0)
+                return false;
+
+            // TODO: support wildcards properly
+            return path.Substring(index).Contains(args.SearchFilter.Trim('*'));
         }
 
         #region Status Events

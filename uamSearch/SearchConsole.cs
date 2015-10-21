@@ -14,7 +14,7 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM Search [Version 1.01] | Department of InformatiX");
+            Console.WriteLine("UAM Search [Version 1.2] | Department of InformatiX");
             Console.WriteLine("(C) Copyright 1993-2012 United Association of Miloushs\n");
 
             CommandLine line;
@@ -77,7 +77,7 @@ namespace UAM.Tools
         protected override void OnDirectorySearched(string path)
         {
             EnsureNewLine();
-            OnProgress("{0}", path);
+            OnProgress("{0} ", path);
         }
         protected override void OnFileMiss(string path)
         {
