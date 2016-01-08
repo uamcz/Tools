@@ -82,25 +82,34 @@ namespace UAM.Tools
 
         public static string InteractiveGetPath(string defaultPath, bool mustExist = true, string pathName = "path")
         {
-            Console.WriteLine("Current {1} is {0}.", defaultPath, pathName);
-            string path = InteractiveDefaultLine("Enter a new one or leave empty to use the current one:", defaultPath, true);
-
             while (true)
             {
-                if (string.IsNullOrWhiteSpace(path))
-                    path = defaultPath;
+                Console.WriteLine("Current {1} is {0}.", defaultPath, pathName);
+                string path = InteractiveDefaultLine("Enter a new one or leave empty to use the current one:", defaultPath, true);
+                bool useCurrent;
 
-                path = path.Trim('"');
+                while (true)
+                {
+                    useCurrent = string.IsNullOrWhiteSpace(path) || path == defaultPath;
 
-                if (!mustExist || Directory.Exists(path) || File.Exists(path))
-                    break;
+                    if (useCurrent)
+                        path = defaultPath;
+                    else
+                        path = Path.GetFullPath(Path.Combine(defaultPath, path.Trim('"')));
 
-                Console.Write("This one does not exist. Enter a new one: ");
-                path = ReadUnicodeLine();
+                    if (!mustExist || Directory.Exists(path) || File.Exists(path))
+                        break;
+
+                    Console.Write("This one does not exist. Enter a new one: ");
+                    path = ReadUnicodeLine();
+                }
+
+                defaultPath = path;
+                Console.WriteLine();
+
+                if (useCurrent)
+                    return path;
             }
-
-            Console.WriteLine();
-            return path;
         }
         public static string InteractiveDefaultLine(string line, string def, bool newLine = false)
         {

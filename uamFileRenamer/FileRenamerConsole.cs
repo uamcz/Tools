@@ -14,8 +14,8 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM FileTimer [Version 1.00] | Department of InformatiX");
-            Console.WriteLine("(C) Copyright 1993-2011 United Association of Miloushs\n");
+            Console.WriteLine("UAM FileRenamer [Version 1.01] | Department of InformatiX");
+            Console.WriteLine("(C) Copyright 1993-2016 United Association of Miloushs\n");
 
             CommandLine line;
             try { line = (args == null || args.Length < 1) ? InteractiveCommandLine() : CommandLineHelper.Parse<CommandLine>(args); }
@@ -67,7 +67,7 @@ The following groups are predefined:
  ${dir}  - input file directory (excluding traling slash)
  ${abs}  - input file path absolute
  ${rel}  - input file path relative to the recursion path
- ${root} - ipnut file path root
+ ${root} - input file path root
  ${i}    - file counter");
 
             line.Pattern = ConsoleHelper.InteractiveDefaultLine("Enter the replacement pattern, regex supported:", line.Pattern, true);
