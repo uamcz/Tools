@@ -19,6 +19,7 @@ namespace UAM.Tools
             public bool MarkAsRead;
             public bool Clear;
             public bool ListErrors;
+            public bool Force;
 
             public bool ShowHelp;
 
@@ -58,6 +59,10 @@ namespace UAM.Tools
 
                     case "x":
                         line.ListErrors = true;
+                        return true;
+
+                    case "f":
+                        line.Force = true;
                         return true;
 
                     case "":
@@ -101,6 +106,8 @@ namespace UAM.Tools
    /i path    Imports list of feeds from a file into Windows RSS Platform.
               If only path is specified, /i is assumed if the file exists
               and /e if it does not.
+   /f         Forces to use URL of feeds in the import file for feeds that
+              already exists.
 
    /r folderN Marks all feeds in specified folders as read.
               If no folder is specified, all feeds are marked as read.

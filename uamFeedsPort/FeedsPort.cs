@@ -23,13 +23,13 @@ namespace UAM.Tools
                 Export(args.Path);
 
             else if (args.Import)
-                Import(args.Path);
+                Import(args.Path, args.Force);
 
             else if (args.MarkAsRead)
                 MarkAsRead(args.Folders.ToArray());
 
             else if (args.Clear)
-                MarkAsRead(args.Folders.ToArray());
+                Clear(args.Folders.ToArray());
 
             else if (args.ListErrors)
                 ListErrors(args.Folders.ToArray());
@@ -37,7 +37,7 @@ namespace UAM.Tools
             else if (!string.IsNullOrEmpty(args.Path))
             {
                 if (File.Exists(args.Path))
-                    Import(args.Path);
+                    Import(args.Path, args.Force);
                 else
                     Export(args.Path);
             }
@@ -51,9 +51,9 @@ namespace UAM.Tools
             Export(_feeds.RootFolder, xRootFolder);
             xRootFolder.Save(path);
         }
-        public void Import(string path)
+        public void Import(string path, bool force)
         {
-            Import(_feeds.RootFolder, XElement.Load(path));
+            Import(_feeds.RootFolder, XElement.Load(path), force);
         }
 
         public void MarkAsRead(params string[] folderPaths)
@@ -108,7 +108,7 @@ namespace UAM.Tools
             }
         }
 
-        private void Import(dynamic folder, XElement xFolder)
+        private void Import(dynamic folder, XElement xFolder, bool force)
         {
             OnProgress(folder.Path);
 
@@ -118,7 +118,7 @@ namespace UAM.Tools
                     string name = xSubfolder.Attribute("Name").Value;
                     dynamic subfolder = folder.ExistsSubfolder(name) ? folder.GetSubfolder(name) : folder.CreateSubfolder(name);
 
-                    Import(subfolder, xSubfolder);
+                    Import(subfolder, xSubfolder, force);
                 }
                 catch (Exception e) { OnError(e); }
 
@@ -130,17 +130,19 @@ namespace UAM.Tools
 
                     string url = xFeed.Attribute("Url").Value;
                     dynamic feed = folder.ExistsFeed(name) ? folder.GetFeed(name) : folder.CreateFeed(name, url);
+                    if (force && feed.Url != url)
+                        feed.Url = url;
 
                     int? maxItemCount = (int?)xFeed.Attribute("MaxItemCount");
                     int? interval = (int?)xFeed.Attribute("Interval");
-                    int? syncSettings = (int?)xFeed.Attribute("SyncSetting");
-
+                    FEEDS_SYNC_SETTING? syncSettings = (FEEDS_SYNC_SETTING?)(int?)xFeed.Attribute("SyncSetting");
+                                                                     
                     if (maxItemCount.HasValue)
                         feed.MaxItemCount = (int)maxItemCount;
-                    if (interval.HasValue)
-                        feed.Interval = (int)interval;
-                    if (syncSettings.HasValue)
-                        feed.SyncSettings = (int)syncSettings;
+                    if (interval.GetValueOrDefault() != 0)
+                        feed.Interval = interval.Value;
+                    if (syncSettings.GetValueOrDefault() != 0)
+                        feed.SyncSettings = (FEEDS_SYNC_SETTING)syncSettings;
 
                     string username = (string)xFeed.Attribute("Username");
                     string password = (string)xFeed.Attribute("Password");
@@ -171,9 +173,12 @@ namespace UAM.Tools
                     XElement xFeed = new XElement("Feed",
                         new XAttribute("Name", name),
                         new XAttribute("Url", feed.Url),
-                        new XAttribute("MaxItemCount", feed.MaxItemCount),
-                        new XAttribute("Interval", feed.Interval),
-                        new XAttribute("SyncSetting", feed.SyncSetting));
+                        new XAttribute("MaxItemCount", feed.MaxItemCount));
+
+                    if (feed.Interval != 0)
+                        xFeed.Add(new XAttribute("Interval", feed.Interval));
+                    if ((FEEDS_SYNC_SETTING)feed.SyncSetting != FEEDS_SYNC_SETTING.FSS_DEFAULT)
+                        xFeed.Add(new XAttribute("SyncSetting", feed.SyncSetting));
 
                     try
                     {
