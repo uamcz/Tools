@@ -135,14 +135,14 @@ namespace UAM.Tools
 
                     int? maxItemCount = (int?)xFeed.Attribute("MaxItemCount");
                     int? interval = (int?)xFeed.Attribute("Interval");
-                    FEEDS_SYNC_SETTING? syncSettings = (FEEDS_SYNC_SETTING?)(int?)xFeed.Attribute("SyncSetting");
+                    int? syncSetting = (int?)xFeed.Attribute("SyncSetting");
                                                                      
                     if (maxItemCount.HasValue)
                         feed.MaxItemCount = (int)maxItemCount;
                     if (interval.GetValueOrDefault() != 0)
                         feed.Interval = interval.Value;
-                    if (syncSettings.GetValueOrDefault() != 0)
-                        feed.SyncSettings = (FEEDS_SYNC_SETTING)syncSettings;
+                    if (syncSetting.GetValueOrDefault() != 0)
+                        feed.SyncSetting = syncSetting;
 
                     string username = (string)xFeed.Attribute("Username");
                     string password = (string)xFeed.Attribute("Password");
@@ -177,7 +177,7 @@ namespace UAM.Tools
 
                     if (feed.Interval != 0)
                         xFeed.Add(new XAttribute("Interval", feed.Interval));
-                    if ((FEEDS_SYNC_SETTING)feed.SyncSetting != FEEDS_SYNC_SETTING.FSS_DEFAULT)
+                    if (feed.SyncSetting != 0)
                         xFeed.Add(new XAttribute("SyncSetting", feed.SyncSetting));
 
                     try
