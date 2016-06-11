@@ -223,13 +223,36 @@ namespace UAM.Tools
             Console.BackgroundColor = OriginalBackgroundColor;
         }
 
+        public static void Write(ConsoleColor color, string format)
+        {
+            ConsoleColor currentColor = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+            {
+                Console.Write(format);
+            }
+            Console.ForegroundColor = currentColor;
+        }
         public static void Write(ConsoleColor color, string format, params object[] args)
         {
             ConsoleColor currentColor = Console.ForegroundColor;
             Console.ForegroundColor = color;
 
-            Console.Write(format, args);
-
+            try
+            {
+                Console.Write(format, args);
+            }
+            finally
+            {
+                Console.ForegroundColor = currentColor;
+            }
+        }
+        public static void WriteLine(ConsoleColor color, string format)
+        {
+            ConsoleColor currentColor = Console.ForegroundColor;
+            Console.ForegroundColor = color;
+            {
+                Console.WriteLine(format);
+            }
             Console.ForegroundColor = currentColor;
         }
         public static void WriteLine(ConsoleColor color, string format, params object[] args)
@@ -237,9 +260,14 @@ namespace UAM.Tools
             ConsoleColor currentColor = Console.ForegroundColor;
             Console.ForegroundColor = color;
 
-            Console.WriteLine(format, args);
-
-            Console.ForegroundColor = currentColor;
+            try
+            {
+                Console.WriteLine(format, args);
+            }
+            finally
+            {
+                Console.ForegroundColor = currentColor;
+            }
         }
 
         #endregion
