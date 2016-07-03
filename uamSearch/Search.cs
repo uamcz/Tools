@@ -28,6 +28,12 @@ namespace UAM.Tools
 
             foreach (string path in paths)
             {
+                if (args.ExcludePaths.Any(pe => path.EndsWith(pe, StringComparison.OrdinalIgnoreCase)))
+                {
+                    OnWarning("Skipping " + path);
+                    continue;
+                }
+
                 if (Directory.Exists(path))
                 {
                     if (level < args.ReportDirectoryLevel)

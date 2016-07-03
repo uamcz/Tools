@@ -12,6 +12,7 @@ namespace UAM.Tools
         public class CommandLine : CommandLineHelper
         {
             public List<string> Paths = new List<string>();
+            public List<string> ExcludePaths = new List<string>();
             public bool SearchRecursively = true;
             public int ReportDirectoryLevel = 3;
             public string SearchFilter = "*.*";
@@ -33,7 +34,7 @@ namespace UAM.Tools
             {
                 switch (arg)
                 {
-					case "?":
+                    case "?":
                     case "h":
                     case "help":
                         line.ShowHelp = true;
@@ -86,6 +87,11 @@ namespace UAM.Tools
                         parameters.Clear();
                         return true;
 
+                    case "pe":
+                        line.ExcludePaths.AddRange(parameters);
+                        parameters.Clear();
+                        return true;
+
                     default:
                         parameters.Clear();
                         return true;
@@ -109,7 +115,7 @@ namespace UAM.Tools
 
                 writer.WriteLine(preface + "[filter] [/e] [/nr] [/l level]");
                 writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison] [/cld]]");
-                writer.WriteLine(padding + "[/p path1 path2 ...]");
+                writer.WriteLine(padding + "[/p path1 path2 ...] [/pe path1 path2 ...]");
 
                 writer.WriteLine(@"
        filter     Search pattern, *.* is the default one.
@@ -127,6 +133,7 @@ namespace UAM.Tools
                    CurrentCulture, CurrentCultureIgnoreCase
    /cld           Dump lines containing content.
    /p  pathN      Path(s) to a file or folder that should be searched.
+   /pe pathN      Path(s) to a file or folder that should be excluded.
 ");
             }
         }
