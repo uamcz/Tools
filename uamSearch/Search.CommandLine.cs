@@ -19,6 +19,7 @@ namespace UAM.Tools
             public bool IsFilterExact = false;
             public bool MatchDirectoryNames = true;
 
+            public string ContentExcludes = null;
             public string Content = null;
             public Encoding ContentEncoding = null;
             public StringComparison ContentComparison = StringComparison.Ordinal;
@@ -60,6 +61,10 @@ namespace UAM.Tools
 
                     case "c":
                         line.Content = parameters.Dequeue();
+                        return true;
+
+                    case "c-":
+                        line.ContentExcludes = parameters.Dequeue();
                         return true;
 
                     case "ce":
@@ -126,6 +131,7 @@ namespace UAM.Tools
                   Default is 3. Use 0 to disable reporting.
    /c  content    The text to look for in file contents.
                   Use // to escape content beginning with /.
+   /c- content    The text that files must not contain.
    /ce encoding   Decode files in specified decoding. Default is auto.
    /cc comparison String comparison. Supported values are:
                    Ordinal (default), OrdinalIgoreCase,

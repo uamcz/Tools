@@ -83,13 +83,22 @@ namespace UAM.Tools
         {
             int matchIndex = -1;
 
-            if (args.Content != null)
+            if (args.Content != null || args.ContentExcludes != null)
             {
                 string text;
                 if (args.ContentEncoding == null)
                     text = File.ReadAllText(path);
                 else
                     text = File.ReadAllText(path, args.ContentEncoding);
+
+                if (args.ContentExcludes != null)
+                    matchIndex = text.IndexOf(args.ContentExcludes, args.ContentComparison);
+
+                if (matchIndex >= 0)
+                {
+                    OnFileMiss(path);
+                    return;
+                }
 
                 matchIndex = text.IndexOf(args.Content, args.ContentComparison);
                 if (matchIndex == -1)
