@@ -128,19 +128,22 @@ namespace UAM.Tools
         private static char[] DirectorySeparatorChars = { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar };
         private static bool IsDirectoryMatch(string path, CommandLine args)
         {
+            if (args.Content != null || args.ContentExcludes != null)
+                return false;
+
             int index = path.LastIndexOfAny(DirectorySeparatorChars);
             if (index < 0)
                 return false;
 
             // TODO: support wildcards properly
-            return path.Substring(index).Contains(args.SearchFilter.Trim('*'));
+            return path.IndexOf(args.SearchFilter.Trim('*'), index, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         #region Status Events
 
         protected virtual void OnContentLineDump(string line)
         {
-            
+
         }
 
         protected virtual void OnProgress(string message, params object[] args)

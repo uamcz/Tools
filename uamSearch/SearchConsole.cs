@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -14,8 +15,8 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM Search [Version 1.4] | Department of InformatiX");
-            Console.WriteLine("(C) Copyright 1993-2016 United Association of Miloushs\n");
+            Console.WriteLine("UAM Search [Version {0}] | Department of InformatiX", ConsoleHelper.GetFileVersion(typeof(Search).Assembly));
+            Console.WriteLine("(C) Copyright 1993-{0} United Association of Miloushs\n", DateTime.Now.Year);
 
             CommandLine line;
 

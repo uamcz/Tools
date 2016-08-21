@@ -5,6 +5,8 @@ using System.Text;
 using System.IO;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Reflection;
+using System.Diagnostics;
 
 namespace UAM.Tools
 {
@@ -271,5 +273,29 @@ namespace UAM.Tools
         }
 
         #endregion
+
+        public static string GetFileVersion(Assembly assembly)
+        {
+            FileVersionInfo info = FileVersionInfo.GetVersionInfo(assembly.Location);
+
+            StringBuilder version = new StringBuilder("00.0.0.0".Length);
+            version.Append(info.FileMajorPart);
+            version.Append('.');
+            version.Append(info.FileMinorPart);
+
+            if (info.FileBuildPart != 0 || info.FilePrivatePart != 0)
+            {
+                version.Append('.');
+                version.Append(info.FileBuildPart);
+
+                if (info.FilePrivatePart != 0)
+                {
+                    version.Append('.');
+                    version.Append(info.FilePrivatePart);
+                }
+            }
+
+            return version.ToString();
+        }
     }
 }
