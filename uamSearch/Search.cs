@@ -43,11 +43,13 @@ namespace UAM.Tools
                     {
                         if (args.SearchRecursively)
                         {
-                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
+                            if (args.MatchFiles)
+                                Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
+
                             Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref failedFiles, level + 1, Path.GetFullPath(path));
                         }
 
-                        else
+                        else if (args.MatchFiles)
                             Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
                     }
                     catch (Exception e)
@@ -59,7 +61,7 @@ namespace UAM.Tools
                         OnFileMatch(path, -1);
                 }
 
-                if (File.Exists(path))
+                if (args.MatchFiles && File.Exists(path))
                 {
                     try
                     {

@@ -18,6 +18,7 @@ namespace UAM.Tools
             public string SearchFilter = "*.*";
             public bool IsFilterExact = false;
             public bool MatchDirectoryNames = true;
+            public bool MatchFiles = true;
 
             public string ContentExcludes = null;
             public string Content = null;
@@ -53,6 +54,10 @@ namespace UAM.Tools
 
                     case "nd":
                         line.MatchDirectoryNames = false;
+                        return true;
+
+                    case "nf":
+                        line.MatchFiles = false;
                         return true;
 
                     case "e":
@@ -118,7 +123,7 @@ namespace UAM.Tools
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
 
-                writer.WriteLine(preface + "[filter] [/e] [/nr] [/l level]");
+                writer.WriteLine(preface + "[filter] [/e] [/nr] [/nd] [/nf] [/l level]");
                 writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison] [/cld]]");
                 writer.WriteLine(padding + "[/p path1 path2 ...] [/pe path1 path2 ...]");
 
@@ -126,9 +131,15 @@ namespace UAM.Tools
        filter     Search pattern, *.* is the default one.
    /e             Exact pattern. If not set and the search pattern does
                   not contain a dot, it will be surrounded by wildcards. 
-   /nr            Do not search paths recursively.
    /l  level      Depth level to which report the directories searched.
                   Default is 3. Use 0 to disable reporting.
+
+   /nr            Do not search paths recursively.
+   /nd            Do not match directory names.
+   /nf            Do not match files (returns directories only).
+                  
+   Content options below are applicable for files only.
+
    /c  content    The text to look for in file contents.
                   Use // to escape content beginning with /.
    /c- content    The text that files must not contain.
@@ -138,6 +149,7 @@ namespace UAM.Tools
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
    /cld           Dump lines containing content.
+
    /p  pathN      Path(s) to a file or folder that should be searched.
    /pe pathN      Path(s) to a file or folder that should be excluded.
 ");
