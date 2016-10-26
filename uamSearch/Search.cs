@@ -114,7 +114,12 @@ namespace UAM.Tools
                     while (matchIndex >= 0)
                     {
                         int lineEnd = text.IndexOfAny(CrLf, matchIndex);
-                        int lineStart = text.LastIndexOfAny(CrLf, matchIndex, matchIndex) + 1;
+                        if (lineEnd < 0)
+                            lineEnd = text.Length;
+
+                        int lineStart = text.LastIndexOfAny(CrLf, matchIndex, matchIndex);
+                        if (lineStart < 0)
+                            lineStart = 0;
 
                         OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart));
 
