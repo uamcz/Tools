@@ -14,7 +14,7 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM FileRenamer [Version 1.01] | Department of InformatiX");
+            Console.WriteLine("UAM FileRenamer [Version 1.2.0.0] | Department of InformatiX");
             Console.WriteLine("(C) Copyright 1993-2016 United Association of Miloushs\n");
 
             CommandLine line;
@@ -57,6 +57,7 @@ namespace UAM.Tools
                 ConsoleHelper.WriteLine(ConsoleColor.Magenta, "Come on! A single file?");
 
             line.CaptureInput = ConsoleHelper.InteractiveNumericEnum<CaptureInput>("Select an input for the capture pattern:");
+         pattern:
             line.Capture = ConsoleHelper.InteractiveDefaultLine("Enter the capture pattern or leave blank to match whole input, regex supported:", "^.*$", true);
             
             Console.WriteLine(@"
@@ -68,15 +69,19 @@ The following groups are predefined:
  ${abs}  - input file path absolute
  ${rel}  - input file path relative to the recursion path
  ${root} - input file path root
- ${i}    - file counter");
+ ${i}    - file counter
+ $0 etc. - captured groups, $0 is the whole input");
 
             line.Pattern = ConsoleHelper.InteractiveDefaultLine("Enter the replacement pattern, regex supported:", line.Pattern, true);
 
             while (true)
             {
-                string input = ConsoleHelper.InteractiveDefaultLine("Enter a path to test the expression on or leave blank to start renaming:", null, true);
+                string input = ConsoleHelper.InteractiveDefaultLine("Enter a path to test the expression on, or NEW to change the pattern, or leave blank to start renaming:", null, true);
                 if (string.IsNullOrWhiteSpace(input))
                     break;
+
+                if (input == "NEW")
+                    goto pattern;
 
                 try { ConsoleHelper.WriteLine(ConsoleColor.Gray, FileRenamer.Preview(line, input.Trim('"'))); }
                 catch (Exception e) { ConsoleHelper.WriteLine(ConsoleColor.DarkRed, e.Message); }
@@ -90,7 +95,12 @@ The following groups are predefined:
 
         protected override void OnProgress(string message, params object[] args)
         {
-            ConsoleHelper.WriteLine(ConsoleColor.Gray, message, args);
+            ConsoleColor color = ConsoleColor.Gray;
+
+            if (args != null && args.Length == 2 && string.Equals(args[0], args[1]))
+                color = ConsoleColor.DarkGray;
+
+            ConsoleHelper.WriteLine(color, message, args);
         }
         protected override void OnWarning(string message, params object[] args)
         {

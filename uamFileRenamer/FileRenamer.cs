@@ -24,7 +24,7 @@ namespace UAM.Tools
             long processedFiles = 0, failedFiles = 0;
             Run(args, args.Paths, ref processedFiles, ref failedFiles);
 
-            OnProgress(" {0} files modified, {1} files failed.", processedFiles, failedFiles);
+            OnProgress(" {0} files renamed, {1} files failed.", processedFiles, failedFiles);
         }
 
         private void Run(CommandLine args, IEnumerable<string> paths, ref long processedFiles, ref long failedFiles, string rootPath = null)
@@ -46,7 +46,6 @@ namespace UAM.Tools
                     try
                     {
                         Run(args, path, ++counter, rootPath);
-                        OnProgress(Path.GetFileName(path) + " done.");
                         ++processedFiles;
                     }
                     catch (Exception e)
@@ -69,6 +68,11 @@ namespace UAM.Tools
 
         private void Run(CommandLine args, string source, string destination)
         {
+            OnProgress("{0} -> {1}", source, destination);
+
+            if (args.PreviewOnly || (source == destination))
+                return;
+
             EnsureDirectory(destination);
             File.Move(source, destination);
         }

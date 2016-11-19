@@ -28,6 +28,8 @@ namespace UAM.Tools
             public RegexOptions Options = RegexOptions.Compiled;
             public CaptureInput CaptureInput = CaptureInput.FileName;
 
+            public bool PreviewOnly;
+
             public bool ShowHelp;
 
             protected override bool ParseArgument(string arg, Queue<string> parameters)
@@ -58,6 +60,10 @@ namespace UAM.Tools
 
                     case "p":
                         line.Pattern = parameters.Dequeue();
+                        return true;
+
+                    case "preview":
+                        line.PreviewOnly = true;
                         return true;
 
                     case "o":
@@ -114,10 +120,12 @@ namespace UAM.Tools
                 ${rel}  - input file path relative to the recursion path
                 ${root} - ipnut file path root
                 ${i}    - file counter 
-   /o  options Regex options, Compiled is the default one.
+                $0 etc. - captured groups, $0 is the whole input
+   / o  options Regex options, Compiled is the default one.
    /r          Search all paths recursively.
    /f  filter  Search pattern, *.* is the default one.
-   pathN       Path(s) to a file or folder where to resize the images.
+   /preview    Outputs rename results without renaming the actual files.
+   pathN       Path(s) to a file or folder where to rename the files.
 ");
             }
         }
