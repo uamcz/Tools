@@ -63,7 +63,7 @@ namespace UAM.Tools
         protected override void OnWarning(string message, params object[] args)
         {
             EnsureNewLine();
-            ConsoleHelper.WriteLine(ConsoleColor.Yellow, message);
+            ConsoleHelper.WriteLine(ConsoleColor.Yellow, message, args);
         }
         protected override void OnError(string message, params object[] args)
         {
