@@ -26,6 +26,8 @@ namespace UAM.Tools
             public StringComparison ContentComparison = StringComparison.Ordinal;
             public bool ContentLineDumpMode = false;
 
+            public DateTime? DateModified = null;
+
             public bool ShowHelp;
 
             protected override bool ParseArgument(string arg, Queue<string> parameters)
@@ -102,6 +104,10 @@ namespace UAM.Tools
                         parameters.Clear();
                         return true;
 
+                    case "dm":
+                        line.DateModified = DateTime.Parse(parameters.Dequeue());
+                        return true;
+
                     default:
                         parameters.Clear();
                         return true;
@@ -149,6 +155,8 @@ namespace UAM.Tools
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
    /cld           Dump lines containing content.
+
+   /dm date       Last modified date
 
    /p  pathN      Path(s) to a file or folder that should be searched.
    /pe pathN      Path(s) to a file or folder that should be excluded.

@@ -85,6 +85,13 @@ namespace UAM.Tools
         {
             int matchIndex = -1;
 
+            if (args.DateModified is DateTime date)
+                if (new FileInfo(path).LastWriteTime.Date != date.Date)
+                {
+                    OnFileMiss(path);
+                    return;
+                }
+
             if (args.Content != null || args.ContentExcludes != null)
             {
                 string text;
@@ -141,6 +148,12 @@ namespace UAM.Tools
             int index = path.LastIndexOfAny(DirectorySeparatorChars);
             if (index < 0)
                 return false;
+
+            if (args.DateModified is DateTime date)
+                if (new DirectoryInfo(path).LastWriteTime.Date != date.Date)
+                    return false;
+                else if (string.IsNullOrEmpty(args.SearchFilter))
+                    return true;
 
             // TODO: support wildcards properly
             return path.IndexOf(args.SearchFilter.Trim('*'), index, StringComparison.OrdinalIgnoreCase) >= 0;
