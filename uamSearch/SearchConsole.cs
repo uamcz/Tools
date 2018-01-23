@@ -49,11 +49,25 @@ namespace UAM.Tools
 
         #region Status Reporting
 
-
         protected override void OnContentLineDump(string line)
         {
             EnsureNewLine();
             ConsoleHelper.WriteLine(ConsoleColor.Magenta, line);
+        }
+        protected override void OnContentLineDump(string line, int matchIndex, int matchLength)
+        {
+            EnsureNewLine();
+            if (matchIndex < 0)
+                ConsoleHelper.WriteLine(ConsoleColor.Magenta, line);
+
+            else
+            {
+                if (matchIndex > 0)
+                    ConsoleHelper.Write(ConsoleColor.Magenta, line.Substring(0, matchIndex));
+
+                ConsoleHelper.Write(ConsoleColor.Black, ConsoleColor.Magenta, line.Substring(matchIndex, matchLength));
+                ConsoleHelper.WriteLine(ConsoleColor.Magenta, line.Substring(matchIndex + matchLength));
+            }
         }
         protected override void OnProgress(string message, params object[] args)
         {
@@ -88,6 +102,11 @@ namespace UAM.Tools
         {
             EnsureNewLine();
             ConsoleHelper.WriteLine(ConsoleColor.Green, "{0}", path);
+        }
+        protected override void OnDirectoryAdded(string expandedPath)
+        {
+            EnsureNewLine();
+            ConsoleHelper.WriteLine(ConsoleColor.Gray, "Added directory: " + expandedPath);
         }
 
         private static void EnsureNewLine()

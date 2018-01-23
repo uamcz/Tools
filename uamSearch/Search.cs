@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace UAM.Tools
 {
@@ -26,7 +27,7 @@ namespace UAM.Tools
             if (!args.IsFilterExact && filter.IndexOf('.') == -1)
                 filter = "*" + filter + "*.*";
 
-            foreach (string path in paths)
+            foreach (string path in ExpandLibraries(paths, args))
             {
                 if (args.ExcludePaths.Any(pe => path.EndsWith(pe, StringComparison.OrdinalIgnoreCase)))
                 {
@@ -128,7 +129,7 @@ namespace UAM.Tools
                         if (lineStart < 0)
                             lineStart = 0;
 
-                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart));
+                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart), matchIndex, args.Content.Length);
 
                         matchIndex = text.IndexOf(args.Content, lineEnd, args.ContentComparison);
                     }
@@ -159,9 +160,42 @@ namespace UAM.Tools
             return path.IndexOf(args.SearchFilter.Trim('*'), index, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        private static readonly XNamespace library = "http://schemas.microsoft.com/windows/2009/library";
+        private IEnumerable<string> ExpandLibraries(IEnumerable<string> paths, CommandLine args)
+        {
+            foreach (string path in paths)
+            {
+                yield return path;
+
+                if (".library-ms".Equals(Path.GetExtension(path), StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                {
+                    XElement libraryDescription = null;
+
+                    try { libraryDescription = XDocument.Load(path).Root; }
+                    catch (Exception) { OnError("Cannot parse {0} library. Skipping.", path); }
+
+                    if (libraryDescription != null)
+                        foreach (string libPath in ExpandLibrary(libraryDescription))
+                        {
+                            OnDirectoryAdded(libPath);
+                            yield return libPath;
+                        }
+                }
+            }
+        }
+        private static IEnumerable<string> ExpandLibrary(XElement libraryDescription)
+        {
+            return from url in libraryDescription.Descendants(library + "url")
+                   select url.Value;
+        }
+
         #region Status Events
 
         protected virtual void OnContentLineDump(string line)
+        {
+
+        }
+        protected virtual void OnContentLineDump(string line, int matchIndex, int matchLength)
         {
 
         }
@@ -200,6 +234,10 @@ namespace UAM.Tools
 
         }
 
+        protected virtual void OnDirectoryAdded(string expandedPath)
+        {
+
+        }
         #endregion
     }
 }

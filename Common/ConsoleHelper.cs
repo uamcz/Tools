@@ -271,6 +271,64 @@ namespace UAM.Tools
                 Console.ForegroundColor = currentColor;
             }
         }
+        public static void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string format)
+        {
+            ConsoleColor currentForegroundColor = Console.ForegroundColor;
+            ConsoleColor currentBackgroundColor = Console.BackgroundColor;
+            Console.ForegroundColor = foregroundColor;
+            Console.BackgroundColor = backgroundColor;
+            {
+                Console.Write(format);
+            }
+            Console.ForegroundColor = currentForegroundColor;
+            Console.BackgroundColor = currentBackgroundColor;
+        }
+        public static void Write(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string format, params object[] args)
+        {
+            ConsoleColor currentForegroundColor = Console.ForegroundColor;
+            ConsoleColor currentBackgroundColor = Console.BackgroundColor;
+            Console.ForegroundColor = foregroundColor;
+            Console.BackgroundColor = backgroundColor;
+
+            try
+            {
+                Console.Write(format, args);
+            }
+            finally
+            {
+                Console.ForegroundColor = currentForegroundColor;
+                Console.BackgroundColor = currentBackgroundColor;
+            }
+        }
+        public static void WriteLine(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string format)
+        {
+            ConsoleColor currentForegroundColor = Console.ForegroundColor;
+            ConsoleColor currentBackgroundColor = Console.BackgroundColor;
+            Console.ForegroundColor = foregroundColor;
+            Console.BackgroundColor = backgroundColor;
+            {
+                Console.WriteLine(format);
+            }
+            Console.ForegroundColor = currentForegroundColor;
+            Console.BackgroundColor = currentBackgroundColor;
+        }
+        public static void WriteLine(ConsoleColor foregroundColor, ConsoleColor backgroundColor, string format, params object[] args)
+        {
+            ConsoleColor currentForegroundColor = Console.ForegroundColor;
+            ConsoleColor currentBackgroundColor = Console.BackgroundColor;
+            Console.ForegroundColor = foregroundColor;
+            Console.BackgroundColor = backgroundColor;
+
+            try
+            {
+                Console.WriteLine(format, args);
+            }
+            finally
+            {
+                Console.ForegroundColor = currentForegroundColor;
+                Console.BackgroundColor = currentBackgroundColor;
+            }
+        }
 
         #endregion
 
