@@ -129,7 +129,7 @@ namespace UAM.Tools
                         if (lineStart < 0)
                             lineStart = 0;
 
-                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart), matchIndex, args.Content.Length);
+                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart), matchIndex - lineStart, args.Content.Length);
 
                         matchIndex = text.IndexOf(args.Content, lineEnd, args.ContentComparison);
                     }
