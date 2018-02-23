@@ -94,6 +94,11 @@ namespace UAM.Tools
             EnsureNewLine();
             OnProgress("{0} ", path);
         }
+        protected override void OnFileSearched(string path)
+        {
+            EnsureNewLine();
+            OnProgress(path);
+        }
         protected override void OnFileMiss(string path)
         {
             ConsoleHelper.Write(ConsoleColor.Gray, ".");

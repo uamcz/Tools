@@ -15,13 +15,16 @@ namespace UAM.Tools
             if (string.IsNullOrWhiteSpace(args.SearchFilter))
                 throw new ArgumentNullException("args", "Valid search filter is required.");
 
-            long processedFiles = 0, failedFiles = 0, matchedFiles = 0;
-            Run(args, args.Paths, ref processedFiles, ref matchedFiles, ref failedFiles, 0);
+            long processedFiles = 0, failedFiles = 0, matchedFiles = 0, hits = 0;
+            Run(args, args.Paths, ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, 0);
 
-            OnProgress(" {0} files searched, {1} files matched, {2} files failed.", processedFiles, matchedFiles, failedFiles);
+            if (args.ContentLineDumpMode)
+                OnProgress(" {0} files searched, {1} files matched (total of {2} hits), {3} files failed.", processedFiles, matchedFiles, hits, failedFiles);
+            else
+                OnProgress(" {0} files searched, {1} files matched, {2} files failed.", processedFiles, matchedFiles, failedFiles);
         }
 
-        private void Run(CommandLine args, IEnumerable<string> paths, ref long processedFiles, ref long matchedFiles, ref long failedFiles, int level, string rootPath = null)
+        private void Run(CommandLine args, IEnumerable<string> paths, ref long processedFiles, ref long matchedFiles, ref long hits, ref long failedFiles, int level, string rootPath = null)
         {
             string filter = args.SearchFilter;
             if (!args.IsFilterExact && filter.IndexOf('.') == -1)
@@ -45,13 +48,13 @@ namespace UAM.Tools
                         if (args.SearchRecursively)
                         {
                             if (args.MatchFiles)
-                                Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
+                                Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level, Path.GetFullPath(path));
 
-                            Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref failedFiles, level + 1, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level + 1, Path.GetFullPath(path));
                         }
 
                         else if (args.MatchFiles)
-                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref failedFiles, level, Path.GetFullPath(path));
+                            Run(args, Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level, Path.GetFullPath(path));
                     }
                     catch (Exception e)
                     {
@@ -66,7 +69,10 @@ namespace UAM.Tools
                 {
                     try
                     {
-                        Run(args, path, ref matchedFiles, rootPath);
+                        if (args.ReportIndividualFiles)
+                            OnFileSearched(path);
+
+                        Run(args, path, ref matchedFiles, ref hits, rootPath);
                         ++processedFiles;
                     }
                     catch (Exception e)
@@ -82,14 +88,15 @@ namespace UAM.Tools
         }
 
         private static char[] CrLf = { '\r', '\n' };
-        private void Run(CommandLine args, string path, ref long matchedFiles, string rootPath = null)
+        private void Run(CommandLine args, string path, ref long matchedFiles, ref long hits, string rootPath = null)
         {
             int matchIndex = -1;
 
             if (args.DateModified is DateTime date)
                 if (new FileInfo(path).LastWriteTime.Date != date.Date)
                 {
-                    OnFileMiss(path);
+                    if (args.ReportDirectoryLevel < 1)
+                        OnFileMiss(path);
                     return;
                 }
 
@@ -106,14 +113,16 @@ namespace UAM.Tools
 
                 if (matchIndex >= 0)
                 {
-                    OnFileMiss(path);
+                    if (args.ReportDirectoryLevel < 1)
+                        OnFileMiss(path);
                     return;
                 }
 
                 matchIndex = text.IndexOf(args.Content, args.ContentComparison);
                 if (matchIndex == -1)
                 {
-                    OnFileMiss(path);
+                    if (args.ReportDirectoryLevel < 1)
+                        OnFileMiss(path);
                     return;
                 }
 
@@ -121,6 +130,8 @@ namespace UAM.Tools
                 {
                     while (matchIndex >= 0)
                     {
+                        hits++;
+
                         int lineEnd = text.IndexOfAny(CrLf, matchIndex);
                         if (lineEnd < 0)
                             lineEnd = text.Length;
@@ -222,6 +233,10 @@ namespace UAM.Tools
         }
 
         protected virtual void OnDirectorySearched(string path)
+        {
+
+        }
+        protected virtual void OnFileSearched(string path)
         {
 
         }

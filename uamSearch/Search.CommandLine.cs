@@ -15,6 +15,7 @@ namespace UAM.Tools
             public List<string> ExcludePaths = new List<string>();
             public bool SearchRecursively = true;
             public int ReportDirectoryLevel = 3;
+            public bool ReportIndividualFiles = false;
             public string SearchFilter = "*.*";
             public bool IsFilterExact = false;
             public bool MatchDirectoryNames = true;
@@ -94,6 +95,10 @@ namespace UAM.Tools
                         line.ReportDirectoryLevel = int.Parse(parameters.Dequeue());
                         return true;
 
+                    case "lf":
+                        line.ReportIndividualFiles = true;
+                        return true;
+
                     case "p":
                         line.Paths.AddRange(parameters);
                         parameters.Clear();
@@ -129,7 +134,7 @@ namespace UAM.Tools
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
 
-                writer.WriteLine(preface + "[filter] [/e] [/nr] [/nd] [/nf] [/l level]");
+                writer.WriteLine(preface + "[filter] [/e] [/nr] [/nd] [/nf] [/l level] [/lf]");
                 writer.WriteLine(padding + "[/c content [/ce encoding] [/cc comparison] [/cld]]");
                 writer.WriteLine(padding + "[/p path1 path2 ...] [/pe path1 path2 ...]");
 
@@ -139,6 +144,7 @@ namespace UAM.Tools
                   not contain a dot, it will be surrounded by wildcards. 
    /l  level      Depth level to which report the directories searched.
                   Default is 3. Use 0 to disable reporting.
+   /lf            Report individual file names.
 
    /nr            Do not search paths recursively.
    /nd            Do not match directory names.
@@ -154,7 +160,7 @@ namespace UAM.Tools
                    Ordinal (default), OrdinalIgoreCase,
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
-   /cld           Dump lines containing content.
+   /cld           Dump lines containing content and counts all hits.
 
    /dm date       Last modified date
 
