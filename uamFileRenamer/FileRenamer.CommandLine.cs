@@ -58,6 +58,9 @@ namespace UAM.Tools
                         line.Capture = parameters.Dequeue();
                         return true;
 
+                    case "ci":
+                        return Enum.TryParse(parameters.Dequeue(), true, out line.CaptureInput);
+
                     case "p":
                         line.Pattern = parameters.Dequeue();
                         return true;
@@ -67,8 +70,7 @@ namespace UAM.Tools
                         return true;
 
                     case "o":
-                        line.Options = (RegexOptions)Enum.Parse(typeof(RegexOptions), parameters.Dequeue(), true);
-                        return true;
+                        return Enum.TryParse(parameters.Dequeue(), true, out line.Options);
 
                     case "":
                     case null:
@@ -104,7 +106,7 @@ namespace UAM.Tools
                 string padding = new string(' ', preface.Length);
                 writer.WriteLine(preface + "[/c capture] [/ci input]");
                 writer.WriteLine(padding + "[/p pattern] [/o options]");
-                writer.WriteLine(padding + "[/r] [/f filter] [path1 path2 ...]");
+                writer.WriteLine(padding + "[/r] [/f filter] path1 [path2 ...]");
                                                                   
                 writer.WriteLine(@"
    /c  capture The capture pattern. Regex syntax is supported.
@@ -121,7 +123,7 @@ namespace UAM.Tools
                 ${root} - ipnut file path root
                 ${i}    - file counter 
                 $0 etc. - captured groups, $0 is the whole input
-   / o  options Regex options, Compiled is the default one.
+   /o  options Regex options, Compiled is the default one.
    /r          Search all paths recursively.
    /f  filter  Search pattern, *.* is the default one.
    /preview    Outputs rename results without renaming the actual files.
