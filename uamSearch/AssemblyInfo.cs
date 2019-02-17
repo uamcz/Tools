@@ -32,9 +32,10 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers 
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("1.6.2.0")]
-[assembly: AssemblyFileVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
+// 1.7.0.0 /nm, cc shortcuts, lifting up CommandLine to instance
 // 1.6.2.0 /lf & hit count
 // 1.6.1.1 highlight line index fix
 // 1.6.1.0 content dump highlight

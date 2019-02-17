@@ -31,12 +31,17 @@ namespace UAM.Tools
                     if (line.Paths.Count < 1)
                         line.Paths.Add(Directory.GetCurrentDirectory());
 
-                    new SearchConsole().Run(line);
+                    new SearchConsole(line).Run();
                 }
 
             Console.WriteLine("\n    As Cool As Simple\n by United Association of Miloushs.");
             Console.WriteLine("\nPress any key to continue...");
             Console.ReadKey();
+        }
+
+        public SearchConsole(CommandLine line) : base(line)
+        {
+
         }
 
         private static CommandLine InteractiveCommandLine()
@@ -101,7 +106,8 @@ namespace UAM.Tools
         }
         protected override void OnFileMiss(string path)
         {
-            ConsoleHelper.Write(ConsoleColor.Gray, ".");
+            if (Settings.ReportMissedFiles)
+                ConsoleHelper.Write(ConsoleColor.Gray, ".");
         }
         protected override void OnFileMatch(string path, int matchIndex)
         {

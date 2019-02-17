@@ -16,6 +16,7 @@ namespace UAM.Tools
             public bool SearchRecursively = true;
             public int ReportDirectoryLevel = 3;
             public bool ReportIndividualFiles = false;
+            public bool ReportMissedFiles = true;
             public string SearchFilter = "*.*";
             public bool IsFilterExact = false;
             public bool MatchDirectoryNames = true;
@@ -63,6 +64,10 @@ namespace UAM.Tools
                         line.MatchFiles = false;
                         return true;
 
+                    case "nm":
+                        line.ReportMissedFiles = false;
+                        return true;
+
                     case "e":
                         line.IsFilterExact = true;
                         return true;
@@ -84,7 +89,19 @@ namespace UAM.Tools
                         return true;
 
                     case "cc":
-                        line.ContentComparison = (StringComparison)Enum.Parse(typeof(StringComparison), parameters.Dequeue(), true);
+                        string comparison = parameters.Dequeue();
+                        switch (comparison)
+                        {
+                            case "cc": line.ContentComparison = StringComparison.CurrentCulture; break;
+                            case "ccic": line.ContentComparison = StringComparison.CurrentCultureIgnoreCase; break;
+                            case "ic": line.ContentComparison = StringComparison.InvariantCulture; break;
+                            case "icic": line.ContentComparison = StringComparison.InvariantCultureIgnoreCase; break;
+                            case "o": line.ContentComparison = StringComparison.Ordinal; break;
+                            case "oic": line.ContentComparison = StringComparison.OrdinalIgnoreCase; break;
+                            default:
+                                line.ContentComparison = (StringComparison)Enum.Parse(typeof(StringComparison), parameters.Dequeue(), true);
+                                break;
+                        }
                         return true;
 
                     case "cld":
@@ -149,6 +166,7 @@ namespace UAM.Tools
    /nr            Do not search paths recursively.
    /nd            Do not match directory names.
    /nf            Do not match files (returns directories only).
+   /nm            Do not print misses (dots).
                   
    Content options below are applicable for files only.
 
@@ -160,6 +178,7 @@ namespace UAM.Tools
                    Ordinal (default), OrdinalIgoreCase,
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
+                   Shortcuts available: o oic ic icic cc ccic
    /cld           Dump lines containing content and counts all hits.
 
    /dm date       Last modified date
