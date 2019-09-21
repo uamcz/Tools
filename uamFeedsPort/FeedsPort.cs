@@ -230,17 +230,24 @@ namespace UAM.Tools
                 ListErrors(subfolder);
 
             foreach (dynamic feed in folder.Feeds)
-            {
-                FEEDS_DOWNLOAD_ERROR error = (FEEDS_DOWNLOAD_ERROR)feed.LastDownloadError;
-                if (error != FEEDS_DOWNLOAD_ERROR.FDE_NONE)
+                try
                 {
-                    OnWarning(feed.Path);
-                    OnWarning("\tURL:\t{0}", feed.Url);
-                    OnWarning("\tLast:\t{0}", feed.LastDownloadTime);
-                    OnWarning("\tError:\t{0}", error);
-                    OnWarning("");
+                    FEEDS_DOWNLOAD_ERROR error = (FEEDS_DOWNLOAD_ERROR)feed.LastDownloadError;
+                    if (error != FEEDS_DOWNLOAD_ERROR.FDE_NONE)
+                    {
+                        OnWarning(feed.Path);
+                        OnWarning("\tURL:\t{0}", feed.Url);
+                        OnWarning("\tLast:\t{0}", feed.LastDownloadTime);
+                        OnWarning("\tError:\t{0}", error);
+                        OnWarning("");
+                    }
                 }
-            }
+                catch (Exception e)
+                {
+                    OnError(feed.Path);
+                    OnError("\t" + e.Message);
+                    OnError("");
+                }
 
         }
 

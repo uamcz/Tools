@@ -99,7 +99,7 @@ namespace UAM.Tools
                             case "o": line.ContentComparison = StringComparison.Ordinal; break;
                             case "oic": line.ContentComparison = StringComparison.OrdinalIgnoreCase; break;
                             default:
-                                line.ContentComparison = (StringComparison)Enum.Parse(typeof(StringComparison), parameters.Dequeue(), true);
+                                line.ContentComparison = (StringComparison)Enum.Parse(typeof(StringComparison), comparison, true);
                                 break;
                         }
                         return true;
@@ -175,7 +175,7 @@ namespace UAM.Tools
    /c- content    The text that files must not contain.
    /ce encoding   Decode files in specified decoding. Default is auto.
    /cc comparison String comparison. Supported values are:
-                   Ordinal (default), OrdinalIgoreCase,
+                   Ordinal (default), OrdinalIgnoreCase,
                    InvariantCulture, InvariantCultureIgnoreCase,
                    CurrentCulture, CurrentCultureIgnoreCase
                    Shortcuts available: o oic ic icic cc ccic
