@@ -20,6 +20,8 @@ namespace UAM.Tools
 
             public double? Width;
             public double? Height;
+            public double? Max;
+            public double? Min;
 
             public BitmapScalingMode ScalingMode = BitmapScalingMode.Unspecified;
             public Stretch Stretch = Stretch.Fill;
@@ -72,6 +74,16 @@ namespace UAM.Tools
                         line.Height = double.Parse(parameters.Dequeue(), NumberFormatInfo.CurrentInfo);
                         return true;
 
+                    case "x":
+                    case "max":
+                        line.Max = double.Parse(parameters.Dequeue(), NumberFormatInfo.CurrentInfo);
+                        return true;
+
+                    case "n":
+                    case "min":
+                        line.Min = double.Parse(parameters.Dequeue(), NumberFormatInfo.CurrentInfo);
+                        return true;
+
                     case "b":
                     case "background":
                         line.Background = (Brush)new BrushConverter().ConvertFrom(parameters.Dequeue());
@@ -106,13 +118,15 @@ namespace UAM.Tools
             {
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
-                writer.WriteLine(preface + "[/w width] [/h height] [/m mode]");
-                writer.WriteLine(padding + "[/s stretch] [/b brush] [/o path]");
+                writer.WriteLine(preface + "[/w width] [/h height] [/x max] [/n min]");
+                writer.WriteLine(padding + "[/m mode] [/s stretch] [/b brush] [/o path]");
                 writer.WriteLine(padding + "[/r] [/f filter] [path1 path2 ...]");
 
                 writer.WriteLine(@"
    /w width    Set desired width.
    /h height   Set desired height.
+   /x max      Set desired width or height of the longer side.
+   /n min      Set desired width or height of the shorter side.
    /m mode     Set scaling mode (Linear, Fant, NearestNeighbor).
    /s stretch  Set stretch mode (Fill, Uniform, UniformToFill).
    /b brush    Background brush (color name or value).

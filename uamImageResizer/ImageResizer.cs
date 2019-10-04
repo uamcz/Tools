@@ -24,7 +24,7 @@ namespace UAM.Tools
             if (string.IsNullOrWhiteSpace(args.OutputPathMask))
                 throw new ArgumentNullException("Valid output path mask is required.");
 
-            if (args.Width == null && args.Height == null)
+            if (args.Width == null && args.Height == null && args.Max == null && args.Min == null)
                 throw new ArgumentException("Either desired width or height is required.");
 
             long processedFiles = 0, failedFiles = 0;
@@ -63,16 +63,29 @@ namespace UAM.Tools
         private static readonly Size InfiniteSize = new Size(double.PositiveInfinity, double.PositiveInfinity);
         private void Run(CommandLine args, string path, int counter)
         {
-            BitmapSource source = BitmapFrame.Create(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+            BitmapSource source = BitmapFrame.Create(new Uri(path, UriKind.RelativeOrAbsolute), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.None);
 
             ScaleTransform transform = new ScaleTransform(1.0, 1.0);
 
-            TransformedBitmap destination = new TransformedBitmap(source, transform);
-            RenderOptions.SetBitmapScalingMode(destination, args.ScalingMode);
+            TransformedBitmap transformed = new TransformedBitmap(source, transform);
+            RenderOptions.SetBitmapScalingMode(transformed, args.ScalingMode);
 
             Image image = new Image { Source = source, Stretch = args.Stretch, SnapsToDevicePixels = true };
             if (args.Width.HasValue) image.Width = args.Width.Value;
             if (args.Height.HasValue) image.Height = args.Height.Value;
+
+            if (args.Max.HasValue)
+                if (source.Width > source.Height)
+                    image.Width = args.Max.Value;
+                else
+                    image.Height = args.Max.Value;
+
+            if (args.Min.HasValue)
+                if (source.Width > source.Height)
+                    image.Height = args.Min.Value;
+                else
+                    image.Width = args.Min.Value;
+            
             RenderOptions.SetBitmapScalingMode(image, args.ScalingMode);
 
             Border border = new Border { Background = args.Background, Child = image };
@@ -85,7 +98,7 @@ namespace UAM.Tools
             string outputPath = MaskOutputPath(args, path, counter);
             EnsureDirectory(outputPath);
 
-            BitmapEncoder encoder = GetDecoder(args.Encoder, outputPath);
+            BitmapEncoder encoder = GetEncoder(args.Encoder, outputPath);
             encoder.Frames.Add(BitmapFrame.Create(new FormatConvertedBitmap(destination, source.Format, source.Palette, 0.0)));
             using (FileStream file = File.Create(outputPath))
                 encoder.Save(file);
@@ -101,7 +114,7 @@ namespace UAM.Tools
                 Directory.CreateDirectory(directory);
         }
 
-        private BitmapEncoder GetDecoder(Guid? containerFormat, string outputPath)
+        private BitmapEncoder GetEncoder(Guid? containerFormat, string outputPath)
         {
             if (containerFormat.HasValue)
                 return BitmapEncoder.Create(containerFormat.Value);
