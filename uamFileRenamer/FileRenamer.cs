@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Globalization;
 
 namespace UAM.Tools
 {
@@ -118,7 +119,22 @@ namespace UAM.Tools
                     throw new NotSupportedException("Capture input not supported.");
             }
 
-            string replacedPart = Regex.Replace(input, args.Capture, ResolvePredefined(args.Pattern, counter, path, rootPath), args.Options);
+            string replacedPart;
+            if (args.DateOffset != null || args.DateOutputFormat != null)
+            {
+                DateTime date;
+
+                if (args.DateInputFormat == null)
+                    date = DateTime.Parse(input, CultureInfo.CurrentCulture, args.DateInputStyle);
+                else
+                    date = DateTime.ParseExact(input, args.DateInputFormat, CultureInfo.CurrentCulture, args.DateInputStyle);
+
+                replacedPart = (date + args.DateOffset.GetValueOrDefault()).ToString(args.DateOutputFormat ?? args.DateInputFormat);
+            }
+            else
+            {
+                replacedPart = Regex.Replace(input, args.Capture, ResolvePredefined(args.Pattern, counter, path, rootPath), args.Options);
+            }
 
             switch (args.CaptureInput)
             {

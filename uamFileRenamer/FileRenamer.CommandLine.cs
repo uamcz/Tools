@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Security;
 
 namespace UAM.Tools
 {
@@ -28,8 +30,12 @@ namespace UAM.Tools
             public RegexOptions Options = RegexOptions.Compiled;
             public CaptureInput CaptureInput = CaptureInput.FileName;
 
-            public bool PreviewOnly;
+            public string DateInputFormat = null;
+            public string DateOutputFormat = null;
+            public TimeSpan? DateOffset;
+            public DateTimeStyles DateInputStyle = DateTimeStyles.None;
 
+            public bool PreviewOnly;
             public bool ShowHelp;
 
             protected override bool ParseArgument(string arg, Queue<string> parameters)
@@ -72,6 +78,25 @@ namespace UAM.Tools
                     case "o":
                         return Enum.TryParse(parameters.Dequeue(), true, out line.Options);
 
+                    case "di":
+                        line.DateInputFormat = parameters.Dequeue();
+                        return true;
+
+                    case "do":
+                        line.DateOutputFormat = parameters.Dequeue();
+                        return true;
+
+                    case "dt":
+                        TimeSpan offset;
+                        if (!TimeSpan.TryParse(parameters.Dequeue(), out offset))
+                            return false;
+
+                        line.DateOffset = offset;
+                        return true;
+
+                    case "ds":
+                        return Enum.TryParse(parameters.Dequeue(), true, out line.DateInputStyle);
+
                     case "":
                     case null:
                         line.Paths.AddRange(parameters);
@@ -96,7 +121,10 @@ namespace UAM.Tools
             {
                 get
                 {
-                    return Capture != null && Pattern != null && !string.IsNullOrWhiteSpace(SearchFilter);
+                    return !string.IsNullOrWhiteSpace(SearchFilter) && (
+                        (Capture != null && Pattern != null) || // regex
+                        (DateOffset != null || DateOutputFormat != null) // date offset
+                        );
                 }
             }
 
@@ -104,14 +132,14 @@ namespace UAM.Tools
             {
                 string preface = "Usage: " + executableName + " ";
                 string padding = new string(' ', preface.Length);
-                writer.WriteLine(preface + "[/c capture] [/ci input]");
-                writer.WriteLine(padding + "[/p pattern] [/o options]");
+                writer.WriteLine(preface + "[/ci input]");
+                writer.WriteLine(padding + "[/c capture]  [/p pattern] [/o options]");
+                writer.WriteLine(padding + "[/di format]  [/do format] [/dt offset] [/ds style]");
                 writer.WriteLine(padding + "[/r] [/f filter] path1 [path2 ...]");
                                                                   
                 writer.WriteLine(@"
+ For regex rename:
    /c  capture The capture pattern. Regex syntax is supported.
-   /ci input   Input for the capture pattern. Supported values are:
-                FileName, FileNameWithExtension, RelativePath, AbsolutePath
    /p  pattern The replacement pattern. Regex syntax is supported.
                The following groups are predefined:
                 ${path} - input file path (as entered)
@@ -124,6 +152,19 @@ namespace UAM.Tools
                 ${i}    - file counter 
                 $0 etc. - captured groups, $0 is the whole input
    /o  options Regex options, Compiled is the default one.
+
+ For date offset:
+   /di  format The date input format.
+   /do  format The date output format, if different to input.
+   /dt  offset The timespan to offset the parsed date by.
+   /ds  style   Styles for parsing the date. Supported values are:
+                Allow(Leading|Trailing|Inner)White, AllowWhiteSpaces,
+                AdjustToUniversal, AssumeLocal, AssumeUniversal,
+                NoCurrentDateDefault, RoundtripKind
+
+ General:
+   /ci input   Input for the capture pattern. Supported values are:
+                FileName, FileNameWithExtension, RelativePath, AbsolutePath
    /r          Search all paths recursively.
    /f  filter  Search pattern, *.* is the default one.
    /preview    Outputs rename results without renaming the actual files.

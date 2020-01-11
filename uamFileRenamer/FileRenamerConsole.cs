@@ -14,8 +14,8 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM FileRenamer [Version 1.2.0.0] | Department of InformatiX");
-            Console.WriteLine("(C) Copyright 1993-2016 United Association of Miloushs\n");
+            Console.WriteLine("UAM FileRenamer [Version 1.3.0.0] | Department of InformatiX");
+            Console.WriteLine("(C) Copyright 1993-2020 United Association of Miloushs\n");
 
             CommandLine line;
             try { line = (args == null || args.Length < 1) ? InteractiveCommandLine() : CommandLineHelper.Parse<CommandLine>(args); }
@@ -57,10 +57,16 @@ namespace UAM.Tools
                 ConsoleHelper.WriteLine(ConsoleColor.Magenta, "Come on! A single file?");
 
             line.CaptureInput = ConsoleHelper.InteractiveNumericEnum<CaptureInput>("Select an input for the capture pattern:");
-         pattern:
-            line.Capture = ConsoleHelper.InteractiveDefaultLine("Enter the capture pattern or leave blank to match whole input, regex supported:", "^.*$", true);
             
-            Console.WriteLine(@"
+            
+            int mode = ConsoleHelper.InteractiveNumericChoice("How would you like to rename?", "using regex", "using date offset");
+         pattern:
+            switch (mode)
+            {
+                case 0: // regex
+                    line.Capture = ConsoleHelper.InteractiveDefaultLine("Enter the capture pattern or leave blank to match whole input, regex supported:", "^.*$", true);
+            
+                    Console.WriteLine(@"
 The following groups are predefined:
  ${path} - input file path (as entered)
  ${name} - input file name without extension
@@ -72,7 +78,40 @@ The following groups are predefined:
  ${i}    - file counter
  $0 etc. - captured groups, $0 is the whole input");
 
-            line.Pattern = ConsoleHelper.InteractiveDefaultLine("Enter the replacement pattern, regex supported:", line.Pattern, true);
+                    line.Pattern = ConsoleHelper.InteractiveDefaultLine("Enter the replacement pattern, regex supported:", line.Pattern, true);
+                    break;
+
+                case 1: // date offset
+                    Console.WriteLine("Use quotation marks to escape literal in date formats (unless no reserved characters are used).");
+                    Console.WriteLine();
+
+                    line.DateInputFormat = ConsoleHelper.InteractiveDefaultLine("Enter the input format string, or leave empty for current culture best guess:", null, true);
+                    Console.WriteLine();
+                    
+                    line.DateOutputFormat = ConsoleHelper.InteractiveDefaultLine("Enter the output format string, or leave empty for the same as input one.", null, true);
+                    Console.WriteLine();
+
+                    bool knowsTimespan = ConsoleHelper.InteractiveBoolean("Do you know the timespan offset?", "Yes", "eNter two dates", ConsoleKey.Y, ConsoleKey.N);
+                    Console.WriteLine();
+
+                    if (knowsTimespan)
+                        line.DateOffset = ConsoleHelper.InteractiveConvertible<TimeSpan>("Enter the timespan offset, or leave empty for no change:", default);
+                    else
+                    {
+                        DateTime from = ConsoleHelper.InteractiveConvertible<DateTime>("Enter the starting date, or leave empty for today:", DateTime.Today);
+                        Console.WriteLine();
+                        
+                        DateTime to = ConsoleHelper.InteractiveConvertible<DateTime>("Enter the target date, or leave empty for today:", DateTime.Today);
+                        Console.WriteLine();
+
+                        line.DateOffset = ConsoleHelper.InteractiveConvertible<TimeSpan>($"That makes the offset {to - from}. Enter a new one, or leave blank to confirm:", to - from);
+                    }
+                    Console.WriteLine();
+                    break;
+
+                default: // unreachable
+                    return null;
+            }
 
             while (true)
             {
