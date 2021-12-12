@@ -86,8 +86,17 @@ namespace UAM.Tools
         {
             while (true)
             {
-                Console.WriteLine("Current {1} is {0}.", defaultPath, pathName);
-                string path = InteractiveDefaultLine("Enter a new one or leave empty to use the current one:", defaultPath, true);
+                string path;
+
+                if (defaultPath == null)
+                {
+                    path = InteractiveDefaultLine($"Enter {pathName}:", null, true);
+                }
+                else
+                {
+                    Console.WriteLine("Current {1} is {0}.", defaultPath, pathName);
+                    path = InteractiveDefaultLine("Enter a new one or leave empty to use the current one:", defaultPath, true);
+                }
                 bool useCurrent;
 
                 while (true)
@@ -115,8 +124,8 @@ namespace UAM.Tools
         }
         public static string InteractiveDefaultLine(string line, string def, bool newLine = false)
         {
-            if (newLine) Console.WriteLine(line);
-            else Console.Write(line);
+            if (newLine) Console.WriteLine(line, def);
+            else Console.Write(line, def);
 
             string read = ReadUnicodeLine();
             return string.IsNullOrWhiteSpace(read) ? def : read;
@@ -192,6 +201,10 @@ namespace UAM.Tools
             if (!customConverter.CanConvertFrom(typeof(string)))
                 throw new ArgumentException("Type '" + typeof(T) + "' is not convertible from string.");
 
+            return InteractiveParseLine<T>(question, @default, s => (T)customConverter.ConvertFromString(s));
+        }
+        public static T InteractiveParseLine<T>(string question, T @default, Func<string, T> parse)
+        {
             while (true)
             {
                 Console.WriteLine(question);
@@ -200,7 +213,7 @@ namespace UAM.Tools
                 if (string.IsNullOrEmpty(read))
                     return @default;
 
-                try { return (T)customConverter.ConvertFromString(read); }
+                try { return parse(read); }
                 catch (Exception e) { WriteLine(ConsoleColor.Red, e.Message); }
             }
         }
