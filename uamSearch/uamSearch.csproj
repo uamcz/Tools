@@ -15,6 +15,7 @@
     <SccLocalPath>SAK</SccLocalPath>
     <SccAuxPath>SAK</SccAuxPath>
     <SccProvider>SAK</SccProvider>
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -39,6 +40,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -52,9 +54,18 @@
     <Compile Include="..\Common\ConsoleHelper.cs">
       <Link>ConsoleHelper.cs</Link>
     </Compile>
+    <Compile Include="SearchInfo\ContainerSearchInfo.cs" />
+    <Compile Include="SearchInfo\ItemSearchInfo.cs" />
+    <Compile Include="SearchInfo\LibrarySearchInfo.cs" />
+    <Compile Include="SearchInfo\FileSearchInfo.cs" />
     <Compile Include="Search.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="SearchConsole.cs" />
+    <Compile Include="SearchInfo\DirectorySearchInfo.cs" />
+    <Compile Include="SearchInfo\SearchInfo.cs" />
+    <Compile Include="SearchInfo\ZipFileSearchInfo.cs" />
+    <Compile Include="SearchInfo\ZipFolderSearchInfo.cs" />
+    <Compile Include="ZipEntryTreeNode.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Search.CommandLine.cs" />

@@ -2,15 +2,19 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml.Linq;
 
 namespace UAM.Tools
 {
     public partial class Search
     {
-        protected readonly CommandLine Settings;
+        public int ProcessedFiles { get; protected set; }
+        public int MatchedFiles { get; protected set; }
+        public int Hits { get; protected set; }
+        public int FailedFiles { get; protected set; }
+        protected string EffectiveSearchFilter { get; set; }
+
+        public CommandLine Settings { get; }
 
         public Search(CommandLine settings)
         {
@@ -25,88 +29,113 @@ namespace UAM.Tools
             if (string.IsNullOrWhiteSpace(Settings.SearchFilter))
                 throw new ArgumentNullException("args", "Valid search filter is required.");
 
-            long processedFiles = 0, failedFiles = 0, matchedFiles = 0, hits = 0;
-            Run(Settings.Paths, ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, 0);
+            foreach (string path in Settings.Paths)
+            {
+                if (File.Exists(path))
+                    Run(new FileSearchInfo(new FileInfo(path)));
+
+                else if (Directory.Exists(path))
+                    Run(new DirectorySearchInfo(new DirectoryInfo(path)));
+
+                else
+                    OnWarning(new FileNotFoundException(string.Format("Path '{0}' was not found, skipping.", path), path), path);
+            }
 
             if (Settings.ContentLineDumpMode)
-                OnProgress(" {0} files searched, {1} files matched (total of {2} hits), {3} files failed.", processedFiles, matchedFiles, hits, failedFiles);
+                OnProgress(" {0} files searched, {1} files matched (total of {2} hits), {3} files failed.", ProcessedFiles, MatchedFiles, Hits, FailedFiles);
             else
-                OnProgress(" {0} files searched, {1} files matched, {2} files failed.", processedFiles, matchedFiles, failedFiles);
+                OnProgress(" {0} files searched, {1} files matched, {2} files failed.", ProcessedFiles, MatchedFiles, FailedFiles);
         }
 
-        private void Run(IEnumerable<string> paths, ref long processedFiles, ref long matchedFiles, ref long hits, ref long failedFiles, int level, string rootPath = null)
+        private void Run(IEnumerable<SearchInfo> infos, int level = 0)
         {
-            string filter = Settings.SearchFilter;
-            if (!Settings.IsFilterExact && filter.IndexOf('.') == -1)
-                filter = "*" + filter + "*.*";
-
-            foreach (string path in ExpandLibraries(paths))
+            foreach (SearchInfo info in infos)
             {
-                if (Settings.ExcludePaths.Any(pe => path.EndsWith(pe, StringComparison.OrdinalIgnoreCase)))
+                if (info is ContainerSearchInfo container)
+                    Run(container, level);
+
+                if (info is ItemSearchInfo item)
+                    Run(item);
+            }
+        }
+        private void Run(ContainerSearchInfo container, int level = 0)
+        {
+            if (Settings.ExcludePaths.Any(pe => container.Name.EndsWith(pe, StringComparison.OrdinalIgnoreCase)))
+            {
+                OnWarning("Skipping " + container.Name);
+                return;
+            }
+
+            if (level < Settings.ReportDirectoryLevel)
+                OnDirectorySearched(container.Name);
+
+            try
+            {
+                if (Settings.SearchRecursively)
                 {
-                    OnWarning("Skipping " + path);
-                    continue;
+                    if (Settings.MatchFiles)
+                        Run(container.EnumerateItems(Settings.SearchFilter), level);
+
+                    Run(container.EnumerateContainers("*"), level + 1);
                 }
 
-                if (Directory.Exists(path))
+                else if (Settings.MatchFiles)
+                    Run(container.EnumerateItems(Settings.SearchFilter), level);
+            }
+            catch (Exception e)
+            {
+                OnError(e, container.Name);
+            }
+
+            if (Settings.MatchDirectoryNames && IsDirectoryMatch(container.Name))
+                OnFileMatch(container.Name, -1);
+
+            if (Settings.SearchInsideZipFiles)
+                foreach (string extension in Settings.ZipExtensions)
+                    foreach (ItemSearchInfo itemInfo in container.EnumerateItems("*." + extension))
+                        try { Run(new ZipFolderSearchInfo(itemInfo)); }
+                        catch (Exception e) { OnError(e, itemInfo.Name); }
+        }
+        private void Run(ItemSearchInfo item)
+        {
+            if (Settings.MatchFiles)
+            {
+                try
                 {
-                    if (level < Settings.ReportDirectoryLevel)
-                        OnDirectorySearched(path);
+                    if (Settings.ReportIndividualFiles)
+                        OnFileSearched(item.Name);
 
-                    try
-                    {
-                        if (Settings.SearchRecursively)
-                        {
-                            if (Settings.MatchFiles)
-                                Run(Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level, Path.GetFullPath(path));
-
-                            Run(Directory.EnumerateDirectories(path), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level + 1, Path.GetFullPath(path));
-                        }
-
-                        else if (Settings.MatchFiles)
-                            Run(Directory.EnumerateFiles(path, filter), ref processedFiles, ref matchedFiles, ref hits, ref failedFiles, level, Path.GetFullPath(path));
-                    }
-                    catch (Exception e)
-                    {
-                        OnError(e, path);
-                    }
-
-                    if (Settings.MatchDirectoryNames && IsDirectoryMatch(path))
-                        OnFileMatch(path, -1);
+                    Examine(item);
+                    ++ProcessedFiles;
                 }
-
-                if (Settings.MatchFiles && File.Exists(path))
+                catch (Exception e)
                 {
-                    try
-                    {
-                        if (Settings.ReportIndividualFiles)
-                            OnFileSearched(path);
-
-                        Run(path, ref matchedFiles, ref hits, rootPath);
-                        ++processedFiles;
-                    }
-                    catch (Exception e)
-                    {
-                        ++failedFiles;
-                        OnError(e, path);
-                    }
+                    ++FailedFiles;
+                    OnError(e, item.Name);
                 }
+            }
 
-                else if (!Directory.Exists(path))
-                    OnWarning(new FileNotFoundException(string.Format("Path '{0}' was not found, skipping.", path), path), path);
+            if (".library-ms".Equals(Path.GetExtension(item.Name), StringComparison.OrdinalIgnoreCase))
+            {
+                XElement library = null;
+                try { library = XDocument.Load(item.GetContent()).Root; }
+                catch (Exception e) { OnWarning(e, item.Name); }
+
+                if (library != null)
+                    Run(new LibrarySearchInfo(library, item));
             }
         }
 
         private static char[] CrLf = { '\r', '\n' };
-        private void Run(string path, ref long matchedFiles, ref long hits, string rootPath = null)
+        private void Examine(ItemSearchInfo item)
         {
             int matchIndex = -1;
 
             if (Settings.DateModified is DateTime date)
-                if (new FileInfo(path).LastWriteTime.Date != date.Date)
+                if (item.GetLastWriteTime() != date.Date)
                 {
                     if (Settings.ReportDirectoryLevel < 1)
-                        OnFileMiss(path);
+                        OnFileMiss(item.Name);
                     return;
                 }
 
@@ -114,9 +143,11 @@ namespace UAM.Tools
             {
                 string text;
                 if (Settings.ContentEncoding == null)
-                    text = File.ReadAllText(path);
+                    using (StreamReader reader = new StreamReader(item.GetContent()))
+                        text = reader.ReadToEnd();
                 else
-                    text = File.ReadAllText(path, Settings.ContentEncoding);
+                    using (StreamReader reader = new StreamReader(item.GetContent(), Settings.ContentEncoding))
+                        text = reader.ReadToEnd();
 
                 if (Settings.ContentExcludes != null)
                     matchIndex = text.IndexOf(Settings.ContentExcludes, Settings.ContentComparison);
@@ -124,7 +155,7 @@ namespace UAM.Tools
                 if (matchIndex >= 0)
                 {
                     if (Settings.ReportDirectoryLevel < 1)
-                        OnFileMiss(path);
+                        OnFileMiss(item.Name);
                     return;
                 }
 
@@ -132,7 +163,7 @@ namespace UAM.Tools
                 if (matchIndex == -1)
                 {
                     if (Settings.ReportDirectoryLevel < 1)
-                        OnFileMiss(path);
+                        OnFileMiss(item.Name);
                     return;
                 }
 
@@ -140,7 +171,7 @@ namespace UAM.Tools
                 {
                     while (matchIndex >= 0)
                     {
-                        hits++;
+                        Hits++;
 
                         int lineEnd = text.IndexOfAny(CrLf, matchIndex);
                         if (lineEnd < 0)
@@ -157,8 +188,8 @@ namespace UAM.Tools
                 }
             }
 
-            ++matchedFiles;
-            OnFileMatch(path, matchIndex);
+            ++MatchedFiles;
+            OnFileMatch(item.Name, matchIndex);
         }
 
         private static char[] DirectorySeparatorChars = { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar };
@@ -179,35 +210,6 @@ namespace UAM.Tools
 
             // TODO: support wildcards properly
             return path.IndexOf(Settings.SearchFilter.Trim('*'), index, StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        private static readonly XNamespace library = "http://schemas.microsoft.com/windows/2009/library";
-        private IEnumerable<string> ExpandLibraries(IEnumerable<string> paths)
-        {
-            foreach (string path in paths)
-            {
-                yield return path;
-
-                if (".library-ms".Equals(Path.GetExtension(path), StringComparison.OrdinalIgnoreCase) && File.Exists(path))
-                {
-                    XElement libraryDescription = null;
-
-                    try { libraryDescription = XDocument.Load(path).Root; }
-                    catch (Exception) { OnError("Cannot parse {0} library. Skipping.", path); }
-
-                    if (libraryDescription != null)
-                        foreach (string libPath in ExpandLibrary(libraryDescription))
-                        {
-                            OnDirectoryAdded(libPath);
-                            yield return libPath;
-                        }
-                }
-            }
-        }
-        private static IEnumerable<string> ExpandLibrary(XElement libraryDescription)
-        {
-            return from url in libraryDescription.Descendants(library + "url")
-                   select url.Value;
         }
 
         #region Status Events

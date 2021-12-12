@@ -13,6 +13,8 @@ namespace UAM.Tools
         {
             public List<string> Paths = new List<string>();
             public List<string> ExcludePaths = new List<string>();
+            public HashSet<string> ZipExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            public bool SearchInsideZipFiles => ZipExtensions?.Count > 0;
             public bool SearchRecursively = true;
             public int ReportDirectoryLevel = 3;
             public bool ReportIndividualFiles = false;
@@ -34,7 +36,12 @@ namespace UAM.Tools
 
             protected override bool ParseArgument(string arg, Queue<string> parameters)
             {
-                return ParseArgument(this, arg, parameters);
+                bool success = ParseArgument(this, arg, parameters);
+
+                if (!IsFilterExact && SearchFilter.IndexOf('.') == -1)
+                    SearchFilter = "*" + SearchFilter + "*.*";
+
+                return success;
             }
             protected static bool ParseArgument(CommandLine line, string arg, Queue<string> parameters)
             {
@@ -66,6 +73,15 @@ namespace UAM.Tools
 
                     case "nm":
                         line.ReportMissedFiles = false;
+                        return true;
+
+                    case "yz":
+                        if (parameters.Count == 0)
+                            line.ZipExtensions.Add("zip");
+                        else
+                            foreach (string parameter in parameters)
+                                line.ZipExtensions.Add(parameter);
+
                         return true;
 
                     case "e":
@@ -167,6 +183,8 @@ namespace UAM.Tools
    /nd            Do not match directory names.
    /nf            Do not match files (returns directories only).
    /nm            Do not print misses (dots).
+
+   /yz  filter    Search inside zip files. Default filter is *.zip.
                   
    Content options below are applicable for files only.
 
@@ -181,7 +199,7 @@ namespace UAM.Tools
                    Shortcuts available: o oic ic icic cc ccic
    /cld           Dump lines containing content and counts all hits.
 
-   /dm date       Last modified date
+   /dm date       Last modified date (exact day match)
 
    /p  pathN      Path(s) to a file or folder that should be searched.
    /pe pathN      Path(s) to a file or folder that should be excluded.
