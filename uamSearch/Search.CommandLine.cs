@@ -13,6 +13,7 @@ namespace UAM.Tools
         {
             public List<string> Paths = new List<string>();
             public List<string> ExcludePaths = new List<string>();
+            public List<string> ExcludeFiles = new List<string>();
             public HashSet<string> ZipExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             public bool SearchInsideZipFiles => ZipExtensions?.Count > 0;
             public bool SearchRecursively = true;
@@ -29,6 +30,7 @@ namespace UAM.Tools
             public Encoding ContentEncoding = null;
             public StringComparison ContentComparison = StringComparison.Ordinal;
             public bool ContentLineDumpMode = false;
+            public int ContentLineMaxLength = -1;
 
             public DateTime? DateModified = null;
 
@@ -124,6 +126,13 @@ namespace UAM.Tools
                         line.ContentLineDumpMode = true;
                         return true;
 
+                    case "cldmax":
+                        if (parameters.Count == 0)
+                            line.ContentLineMaxLength = 0;
+                        else
+                            return int.TryParse(parameters.Dequeue(), out line.ContentLineMaxLength) && line.ContentLineMaxLength >= 0;
+                        return true;
+
                     case "l":
                         line.ReportDirectoryLevel = int.Parse(parameters.Dequeue());
                         return true;
@@ -139,6 +148,11 @@ namespace UAM.Tools
 
                     case "pe":
                         line.ExcludePaths.AddRange(parameters);
+                        parameters.Clear();
+                        return true;
+
+                    case "fe":
+                        line.ExcludeFiles.AddRange(parameters);
                         parameters.Clear();
                         return true;
 
@@ -198,11 +212,14 @@ namespace UAM.Tools
                    CurrentCulture, CurrentCultureIgnoreCase
                    Shortcuts available: o oic ic icic cc ccic
    /cld           Dump lines containing content and counts all hits.
+   /cldmax length Maximum length of line to output. Default is console width.
+                   Use 0 for full line (might be the whole binary file)
 
    /dm date       Last modified date (exact day match)
 
    /p  pathN      Path(s) to a file or folder that should be searched.
    /pe pathN      Path(s) to a file or folder that should be excluded.
+   /fe substr     Files with names containing substr to be excluded.
 ");
             }
         }

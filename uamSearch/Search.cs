@@ -55,7 +55,15 @@ namespace UAM.Tools
                     Run(container, level);
 
                 if (info is ItemSearchInfo item)
+                {
+                    foreach (var filter in Settings.ExcludeFiles)
+                        if (item.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                            goto nextItem;
+
                     Run(item);
+
+                nextItem:;
+                }
             }
         }
         private void Run(ContainerSearchInfo container, int level = 0)
@@ -181,7 +189,52 @@ namespace UAM.Tools
                         if (lineStart < 0)
                             lineStart = 0;
 
-                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart), matchIndex - lineStart, Settings.Content.Length);
+                        bool startTrimmed = false;
+                        bool endTrimmed = false;
+
+                        int matchLength = Settings.Content.Length;
+                        if (Settings.ContentLineMaxLength > 0)
+                        {
+                            if (lineEnd - lineStart > Settings.ContentLineMaxLength)
+                            {
+                                int fullLineStart = lineStart;
+                                int fullLineEnd = lineEnd;
+
+                                int remainingLength = Settings.ContentLineMaxLength - matchLength;
+                                if (remainingLength < 0)
+                                {
+                                    lineStart = matchIndex;
+                                    lineEnd = matchIndex + matchLength;
+                                }
+                                else
+                                {
+                                    int idealLineEnd = matchIndex + matchLength + remainingLength / 2;
+                                    int idealLineStart = matchIndex - remainingLength / 2;
+
+                                    // only one of these conditions can be true, otherwise the line would have fit
+                                    if (idealLineEnd > fullLineEnd)
+                                    {
+                                        lineEnd = fullLineEnd;
+                                        lineStart = idealLineStart - (idealLineEnd - fullLineEnd);
+                                    }
+                                    else if (idealLineStart < fullLineStart)
+                                    {
+                                        lineStart = fullLineStart;
+                                        lineEnd = idealLineEnd + (fullLineStart - idealLineStart);
+                                    }
+                                    else
+                                    {
+                                        lineStart = idealLineStart;
+                                        lineEnd = idealLineEnd;
+                                    }
+                                }
+
+                                startTrimmed = lineStart > fullLineStart;
+                                endTrimmed = lineEnd < fullLineEnd;
+                            }
+                        }
+
+                        OnContentLineDump(text.Substring(lineStart, lineEnd - lineStart), matchIndex - lineStart, matchLength, startTrimmed, endTrimmed);
 
                         matchIndex = text.IndexOf(Settings.Content, lineEnd, Settings.ContentComparison);
                     }
@@ -218,7 +271,7 @@ namespace UAM.Tools
         {
 
         }
-        protected virtual void OnContentLineDump(string line, int matchIndex, int matchLength)
+        protected virtual void OnContentLineDump(string line, int matchIndex, int matchLength, bool startTrimmed, bool endTrimmed)
         {
 
         }

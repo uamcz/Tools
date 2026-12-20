@@ -31,6 +31,9 @@ namespace UAM.Tools
                     if (line.Paths.Count < 1)
                         line.Paths.Add(Directory.GetCurrentDirectory());
 
+                    if (line.ContentLineMaxLength < 0)
+                        line.ContentLineMaxLength = Console.BufferWidth - 6;
+
                     new SearchConsole(line).Run();
                 }
 
@@ -113,6 +116,7 @@ namespace UAM.Tools
                     "Set last modified date filter",
                     "Add path to search",
                     "Add path to exclude",
+                    "Add filename to exclude",
                     "Change reporting options",
                     "Change flags",
                     "Change search filter",  
@@ -148,13 +152,18 @@ namespace UAM.Tools
                             line.Paths.Add(pe);
                         break;
 
-                    case 5: // reporting options
+                    case 5: // exclude filenames
+                        if (ConsoleHelper.InteractiveDefaultLine("Exclude files with names containing: ", null) is string fe)
+                            line.ExcludeFiles.Add(fe);
+                        break;
+
+                    case 6: // reporting options
                         line.ReportDirectoryLevel = ConsoleHelper.InteractiveConvertible($"Directory levels to report (default {line.ReportDirectoryLevel}):", line.ReportDirectoryLevel);
                         line.ReportIndividualFiles = ConsoleHelper.InteractiveBoolean($"Report individual files?");
                         line.ReportMissedFiles = ConsoleHelper.InteractiveBoolean($"Report dots for unmatched files?");
                         break;
 
-                    case 6: // flags
+                    case 7: // flags
                         int flagIndex = ConsoleHelper.InteractiveNumericChoice("Change:",
                             "None",
                             $"Search recursively (current: {line.SearchRecursively})",
@@ -181,11 +190,11 @@ namespace UAM.Tools
                         }
                         break;
 
-                    case 7: // filter
+                    case 8: // filter
                         line.SearchFilter = ConsoleHelper.InteractiveDefaultLine("Enter search filter (current is {0})", line.SearchFilter);
                         break;
 
-                    case 8: // parse
+                    case 9: // parse
                         string args = ConsoleHelper.InteractiveDefaultLine("Command line parameters:", string.Empty, true);
                         line = CommandLineHelper.Parse<CommandLine>(args.Split());
                         break;
@@ -200,7 +209,7 @@ namespace UAM.Tools
             EnsureNewLine();
             ConsoleHelper.WriteLine(ConsoleColor.Magenta, line);
         }
-        protected override void OnContentLineDump(string line, int matchIndex, int matchLength)
+        protected override void OnContentLineDump(string line, int matchIndex, int matchLength, bool startTrimmed, bool endTrimmed)
         {
             EnsureNewLine();
             if (matchIndex < 0)
@@ -208,11 +217,19 @@ namespace UAM.Tools
 
             else
             {
+                if (startTrimmed)
+                    ConsoleHelper.Write(ConsoleColor.DarkMagenta, "...");
+
                 if (matchIndex > 0)
                     ConsoleHelper.Write(ConsoleColor.Magenta, line.Substring(0, matchIndex));
 
                 ConsoleHelper.Write(ConsoleColor.Black, ConsoleColor.Magenta, line.Substring(matchIndex, matchLength));
-                ConsoleHelper.WriteLine(ConsoleColor.Magenta, line.Substring(matchIndex + matchLength));
+                ConsoleHelper.Write(ConsoleColor.Magenta, line.Substring(matchIndex + matchLength));
+
+                if (endTrimmed)
+                    ConsoleHelper.Write(ConsoleColor.DarkMagenta, "...");
+
+                Console.WriteLine();
             }
         }
         protected override void OnProgress(string message, params object[] args)
