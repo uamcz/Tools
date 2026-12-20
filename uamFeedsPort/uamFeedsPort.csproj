@@ -55,6 +55,7 @@
     <Compile Include="FeedsPort.CommandLine.cs" />
     <Compile Include="FeedsPortConsole.cs" />
     <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="FeedsPortHost.cs" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="Microsoft.Feeds.Interop">

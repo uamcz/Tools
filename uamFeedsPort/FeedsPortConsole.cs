@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.IO;
+using System.Text;
 
 namespace UAM.Tools
 {
@@ -14,12 +12,18 @@ namespace UAM.Tools
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
 
-            Console.WriteLine("UAM FeedsPort [Version 2.00] | Department of InformatiX");
-            Console.WriteLine("(C) Copyright 1993-2016 United Association of Miloushs\n");
-
             CommandLine line;
             try { line = (args == null || args.Length < 1) ? InteractiveCommandLine() : CommandLineHelper.Parse<CommandLine>(args); }
             catch { line = new CommandLine { ShowHelp = true }; }
+
+            if (line.Path?.StartsWith("chrome-extension://") == true)
+            {
+                new FeedsPortHost().Run();
+                return;
+            }
+
+            Console.WriteLine("UAM FeedsPort [Version 3.00] | Department of InformatiX");
+            Console.WriteLine("(C) Copyright 1993-2025 United Association of Miloushs\n");
 
             if (line != null)
                 if (line.ShowHelp || line.IsValid == false)
